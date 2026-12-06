@@ -1,12 +1,12 @@
-import { useEffect, useState, useRef } from 'react'
+﻿import { useEffect, useState, useRef } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import pb, { C, PB_URL } from '../lib/pb'
 import { fetchPublicShop, fetchCatalog } from '../lib/publicShop'
 import { computeIsLocked } from '../context/AuthContext'
 
 const CAT_EMOJI = {
-  hair: '💇', nails: '💅', skin: '✨', body: '💆',
-  lashes: '👁️', makeup: '💄', other: '🌸'
+  hair: 'ðŸ’‡', nails: 'ðŸ’…', skin: 'âœ¨', body: 'ðŸ’†',
+  lashes: 'ðŸ‘ï¸', makeup: 'ðŸ’„', other: 'ðŸŒ¸'
 }
 
 const TIMES = Array.from({ length: 26 }, (_, i) => {
@@ -25,8 +25,8 @@ function fmtPrice(n, currency) {
   const amount = Number(n)
   switch ((currency || 'KES').toUpperCase()) {
     case 'USD': return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 0 })}`
-    case 'GBP': return `£${amount.toLocaleString('en-GB', { minimumFractionDigits: 0 })}`
-    case 'EUR': return `€${amount.toLocaleString('en-EU', { minimumFractionDigits: 0 })}`
+    case 'GBP': return `Â£${amount.toLocaleString('en-GB', { minimumFractionDigits: 0 })}`
+    case 'EUR': return `â‚¬${amount.toLocaleString('en-EU', { minimumFractionDigits: 0 })}`
     default:    return `KES ${amount.toLocaleString('en-KE', { minimumFractionDigits: 0 })}`
   }
 }
@@ -56,7 +56,7 @@ function timeAgo(isoStr) {
   return null
 }
 
-// LIVE CLOCK — updates every second
+// LIVE CLOCK â€” updates every second
 function useLiveClock() {
   const [time, setTime] = useState(() => {
     const now = new Date()
@@ -98,7 +98,7 @@ export default function BookingPage() {
         const shopRes = await fetchPublicShop({ slug })
         setShop(shopRes)
 
-        // GOLDMINE #2 — restore returning customer
+        // GOLDMINE #2 â€” restore returning customer
         const saved = (() => {
           try { return JSON.parse(localStorage.getItem(`booking_${slug}`)) } catch { return null }
         })()
@@ -106,17 +106,15 @@ export default function BookingPage() {
           setSelected(s => ({ ...s, name: saved.name || '', phone: saved.phone || '' }))
         }
 
+        const catalogP = fetchCatalog(slug)
         const [svcs, stf] = await Promise.all([
-          pb.collection(C.SERVICES).getList(1, 100, {
-            filter: `shop_id="${shopRes.id}" && is_active=true`,
-            sort: 'name', '$autoCancel': false,
-          }).then(r => r.items),
-          fetchCatalog(slug).then(c => c.staff).catch(() => []),
+          catalogP.then(c => c.services || []),
+          catalogP.then(c => c.staff || []).catch(() => []),
         ])
         setServices(svcs)
         setStaff(stf)
 
-        // GOLDMINE #6 — social proof: last booking
+        // GOLDMINE #6 â€” social proof: last booking
         try {
           const lastRes = await pb.collection(C.APPOINTMENTS).getList(1, 1, {
             filter: `shop_id="${shopRes.id}"`,
@@ -128,7 +126,7 @@ export default function BookingPage() {
           }
         } catch { /* non-critical */ }
 
-        // GOLDMINE #1 — URL param ?service=Name deep-link
+        // GOLDMINE #1 â€” URL param ?service=Name deep-link
         const serviceParam = searchParams.get('service')
         if (serviceParam && svcs.length > 0) {
           const match = svcs.find(s => s.name.toLowerCase() === serviceParam.toLowerCase().trim())
@@ -147,14 +145,14 @@ export default function BookingPage() {
   const brand    = shop?.brand_color || '#c8456a'
   const currency = shop?.currency    || 'KES'
 
-  // GOLDMINE G4 — WhatsApp message (used both for auto-open and the manual button)
+  // GOLDMINE G4 â€” WhatsApp message (used both for auto-open and the manual button)
   const buildWaMessage = (shopData, sel) => {
     if (!shopData || !sel.services?.length) return ''
     const fmtDate = new Date(sel.date + 'T12:00:00').toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    const svcLines = sel.services.map(s => `   • ${s.name} (${s.duration_minutes} min)`).join('\n')
+    const svcLines = sel.services.map(s => `   â€¢ ${s.name} (${s.duration_minutes} min)`).join('\n')
     const total = sel.services.reduce((sum, s) => sum + (s.price_kes || 0), 0)
     return encodeURIComponent(
-      `💅 *Booking Request — ${shopData.name}*\n\nHi! I'd like to confirm my appointment:\n\n▸ *Name:* ${sel.name}\n▸ *Date:* ${fmtDate}\n▸ *Time:* ${sel.time}\n▸ *Phone:* ${sel.phone}\n\n*Services:*\n${svcLines}\n\n▸ *Total:* ${fmtPrice(total, shopData.currency)}\n\nPlease confirm. Thank you! 🙏`
+      `ðŸ’… *Booking Request â€” ${shopData.name}*\n\nHi! I'd like to confirm my appointment:\n\nâ–¸ *Name:* ${sel.name}\nâ–¸ *Date:* ${fmtDate}\nâ–¸ *Time:* ${sel.time}\nâ–¸ *Phone:* ${sel.phone}\n\n*Services:*\n${svcLines}\n\nâ–¸ *Total:* ${fmtPrice(total, shopData.currency)}\n\nPlease confirm. Thank you! ðŸ™`
     )
   }
 
@@ -169,7 +167,7 @@ export default function BookingPage() {
 
     setSubmitting(true)
     try {
-      // Chain appointments sequentially — end time of service N = start time of service N+1
+      // Chain appointments sequentially â€” end time of service N = start time of service N+1
       let currentStart = selected.time
       for (const svc of selected.services) {
         const end_time = addMinutes(currentStart, svc.duration_minutes || 60)
@@ -192,10 +190,10 @@ export default function BookingPage() {
         })
         currentStart = end_time
       }
-      // GOLDMINE #2 — save for next visit
+      // GOLDMINE #2 â€” save for next visit
       try { localStorage.setItem(`booking_${slug}`, JSON.stringify({ name: selected.name.trim(), phone: selected.phone.trim() })) } catch {}
 
-      // GOLDMINE G3 — auto-open WhatsApp immediately on successful booking
+      // GOLDMINE G3 â€” auto-open WhatsApp immediately on successful booking
       // Open before setStep(4) so the browser popup fires while still in the user gesture
       if (shop.phone) {
         const waUrl = `https://wa.me/${shop.phone.replace(/[^0-9]/g, '')}?text=${buildWaMessage(shop, selected)}`
@@ -218,7 +216,7 @@ export default function BookingPage() {
       <div style={{ textAlign: 'center' }}>
         <div style={{ width: 40, height: 40, border: '3px solid #f0e4e8', borderTop: '3px solid #c8456a', borderRadius: '50%', animation: 'spin 0.7s linear infinite', margin: '0 auto 16px' }} />
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-        <p style={{ color: '#8b2550', fontFamily: 'Nunito,sans-serif', fontSize: 15 }}>Loading booking page…</p>
+        <p style={{ color: '#8b2550', fontFamily: 'Nunito,sans-serif', fontSize: 15 }}>Loading booking pageâ€¦</p>
       </div>
     </div>
   )
@@ -226,24 +224,24 @@ export default function BookingPage() {
   if (notFound) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fdf5f7', fontFamily: 'Nunito,sans-serif', padding: 24 }}>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 48, marginBottom: 16 }}>🔍</div>
+        <div style={{ fontSize: 48, marginBottom: 16 }}>ðŸ”</div>
         <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#3d1020', marginBottom: 8 }}>Shop not found</h2>
         <p style={{ color: '#9b6070' }}>This booking link may be incorrect or the shop may have moved.</p>
       </div>
     </div>
   )
 
-  // AUTOLOCK — public booking page must respect the same lock state as the
+  // AUTOLOCK â€” public booking page must respect the same lock state as the
   // owner-facing app. See computeIsLocked() in AuthContext.jsx for the rule.
   if (computeIsLocked(shop)) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fdf5f7', fontFamily: 'Nunito,sans-serif', padding: 24 }}>
       <div style={{ textAlign: 'center', maxWidth: 360 }}>
-        <div style={{ fontSize: 48, marginBottom: 16 }}>📅</div>
+        <div style={{ fontSize: 48, marginBottom: 16 }}>ðŸ“…</div>
         <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#3d1020', marginBottom: 8 }}>Bookings are temporarily unavailable</h2>
         <p style={{ color: '#9b6070' }}>{shop.name} isn't accepting online bookings right now. Please contact them directly.</p>
         {shop.phone && (
           <a href={`tel:${shop.phone}`} style={{ display: 'inline-block', marginTop: 12, color: shop.brand_color || '#c8456a', fontWeight: 700, textDecoration: 'none' }}>
-            📞 {shop.phone}
+            ðŸ“ž {shop.phone}
           </a>
         )}
       </div>
@@ -269,18 +267,18 @@ export default function BookingPage() {
         {logoUrl ? (
           <img src={logoUrl} alt={shop.name} style={{ width: 72, height: 72, borderRadius: '50%', objectFit: 'cover', border: '3px solid rgba(255,255,255,0.4)', margin: '0 auto 12px', display: 'block' }} />
         ) : (
-          <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontSize: 32 }}>💅</div>
+          <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontSize: 32 }}>ðŸ’…</div>
         )}
         <h1 style={{ fontFamily: 'Playfair Display,serif', color: '#fff', fontSize: 24, fontWeight: 700, margin: '0 0 6px' }}>{shop.name}</h1>
-        {shop.address && <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13, margin: '0 0 3px' }}>📍 {shop.address}</p>}
-        {shop.phone   && <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13, margin: '0 0 0' }}>📞 {shop.phone}</p>}
+        {shop.address && <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13, margin: '0 0 3px' }}>ðŸ“ {shop.address}</p>}
+        {shop.phone   && <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13, margin: '0 0 0' }}>ðŸ“ž {shop.phone}</p>}
 
         {/* LIVE CLOCK */}
         <div style={{ marginTop: 10, fontSize: 13, color: 'rgba(255,255,255,0.75)', fontWeight: 600, letterSpacing: '0.04em', animation: 'tickIn 0.3s ease' }}>
-          🕐 {liveTime}
+          ðŸ• {liveTime}
         </div>
 
-        {/* GOLDMINE #6 — social proof */}
+        {/* GOLDMINE #6 â€” social proof */}
         {lastBookedAgo && (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, padding: '5px 12px', borderRadius: 20, background: 'rgba(255,255,255,0.18)' }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', display: 'inline-block', animation: 'pulseDot 1.8s ease infinite' }} />
@@ -297,7 +295,7 @@ export default function BookingPage() {
             return (
               <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <div style={{ width: 24, height: 24, borderRadius: '50%', background: done ? '#059669' : active ? brand : '#f0e4e8', color: done || active ? '#fff' : '#9b6070', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>
-                  {done ? '✓' : n}
+                  {done ? 'âœ“' : n}
                 </div>
                 <span style={{ fontSize: 12, fontWeight: done || active ? 700 : 400, color: done ? '#059669' : active ? brand : '#9b6070' }}>{label}</span>
                 {i < 2 && <div style={{ width: 20, height: 1, background: '#f0e4e8', margin: '0 2px' }} />}
@@ -309,14 +307,14 @@ export default function BookingPage() {
 
       <div style={{ maxWidth: 520, margin: '0 auto', padding: '24px 16px 60px' }}>
 
-        {/* STEP 1 — Service selection (multi-select cart) */}
+        {/* STEP 1 â€” Service selection (multi-select cart) */}
         {step === 1 && (
           <div className="fade-up">
             <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#3d1020', fontSize: 20, marginBottom: 4 }}>Choose your services</h2>
-            <p style={{ fontSize: 13, color: '#9b6070', marginBottom: 16 }}>Tap to add — you can book multiple services in one appointment.</p>
+            <p style={{ fontSize: 13, color: '#9b6070', marginBottom: 16 }}>Tap to add â€” you can book multiple services in one appointment.</p>
             {services.length === 0 ? (
               <div style={{ background: '#fff', borderRadius: 14, padding: 24, textAlign: 'center', color: '#9b6070' }}>
-                <div style={{ fontSize: 32, marginBottom: 8 }}>💅</div>
+                <div style={{ fontSize: 32, marginBottom: 8 }}>ðŸ’…</div>
                 <p>No services available yet. Please call us to book.</p>
                 {shop.phone && <a href={`tel:${shop.phone}`} style={{ color: brand, fontWeight: 700 }}>{shop.phone}</a>}
               </div>
@@ -336,15 +334,15 @@ export default function BookingPage() {
                         style={{ background: '#fff', borderRadius: 14, padding: '16px 18px', border: `2px solid ${inCart ? brand : '#f0e4e8'}`, cursor: 'pointer', transition: 'all 0.15s', boxShadow: inCart ? `0 4px 16px ${brand}22` : '0 1px 4px #0001', position: 'relative' }}
                       >
                         {inCart && (
-                          <div style={{ position: 'absolute', top: 10, right: 10, width: 22, height: 22, borderRadius: '50%', background: brand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: '#fff', fontWeight: 800 }}>✓</div>
+                          <div style={{ position: 'absolute', top: 10, right: 10, width: 22, height: 22, borderRadius: '50%', background: brand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: '#fff', fontWeight: 800 }}>âœ“</div>
                         )}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <span style={{ fontSize: 24 }}>{CAT_EMOJI[svc.category] || '💅'}</span>
+                            <span style={{ fontSize: 24 }}>{CAT_EMOJI[svc.category] || 'ðŸ’…'}</span>
                             <div>
                               <div style={{ fontWeight: 700, fontSize: 15, color: '#1a1a1f' }}>{svc.name}</div>
                               {svc.description && <div style={{ fontSize: 12, color: '#9b6070', marginTop: 2 }}>{svc.description}</div>}
-                              <div style={{ fontSize: 12, color: '#9b6070', marginTop: 4 }}>⏱ {svc.duration_minutes} min</div>
+                              <div style={{ fontSize: 12, color: '#9b6070', marginTop: 4 }}>â± {svc.duration_minutes} min</div>
                             </div>
                           </div>
                           <div style={{ fontWeight: 800, fontSize: 16, color: brand, flexShrink: 0, marginLeft: 8 }}>{fmtPrice(svc.price_kes, currency)}</div>
@@ -360,18 +358,18 @@ export default function BookingPage() {
                     <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#9b6070', marginBottom: 8 }}>Your selection</div>
                     {selected.services.map(s => (
                       <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '3px 0' }}>
-                        <span style={{ color: '#1a1a1f' }}>{CAT_EMOJI[s.category] || '💅'} {s.name}</span>
+                        <span style={{ color: '#1a1a1f' }}>{CAT_EMOJI[s.category] || 'ðŸ’…'} {s.name}</span>
                         <span style={{ fontWeight: 700, color: brand }}>{fmtPrice(s.price_kes, currency)}</span>
                       </div>
                     ))}
                     <div style={{ borderTop: `1px solid ${brand}22`, marginTop: 8, paddingTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
-                        <div style={{ fontSize: 12, color: '#9b6070' }}>Total · {selected.services.reduce((t, s) => t + (s.duration_minutes || 60), 0)} min</div>
+                        <div style={{ fontSize: 12, color: '#9b6070' }}>Total Â· {selected.services.reduce((t, s) => t + (s.duration_minutes || 60), 0)} min</div>
                         <div style={{ fontWeight: 800, fontSize: 18, color: brand }}>{fmtPrice(selected.services.reduce((t, s) => t + (s.price_kes || 0), 0), currency)}</div>
                       </div>
                       <button onClick={() => setStep(2)}
                         style={{ padding: '12px 24px', borderRadius: 12, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', border: 'none', fontWeight: 800, fontSize: 15, cursor: 'pointer', boxShadow: `0 4px 14px ${brand}44` }}
-                      >Continue →</button>
+                      >Continue â†’</button>
                     </div>
                   </div>
                 )}
@@ -380,21 +378,21 @@ export default function BookingPage() {
           </div>
         )}
 
-        {/* STEP 2 — Date, time, staff */}
+        {/* STEP 2 â€” Date, time, staff */}
         {step === 2 && (
           <div className="fade-up">
-            <button onClick={() => setStep(1)} style={{ background: 'none', border: 'none', color: brand, fontWeight: 700, fontSize: 13, cursor: 'pointer', marginBottom: 16, padding: 0 }}>← Back</button>
+            <button onClick={() => setStep(1)} style={{ background: 'none', border: 'none', color: brand, fontWeight: 700, fontSize: 13, cursor: 'pointer', marginBottom: 16, padding: 0 }}>â† Back</button>
             <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#3d1020', fontSize: 20, marginBottom: 16 }}>Pick date & time</h2>
 
             <div style={{ background: '#fff', borderRadius: 12, padding: '12px 16px', marginBottom: 20, border: `1px solid ${brand}33` }}>
               {selected.services.map(s => (
                 <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1f' }}>{CAT_EMOJI[s.category] || '💅'} {s.name} <span style={{ fontWeight: 400, color: '#9b6070' }}>· {s.duration_minutes} min</span></div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1f' }}>{CAT_EMOJI[s.category] || 'ðŸ’…'} {s.name} <span style={{ fontWeight: 400, color: '#9b6070' }}>Â· {s.duration_minutes} min</span></div>
                   <div style={{ fontSize: 13, fontWeight: 800, color: brand, marginLeft: 8 }}>{fmtPrice(s.price_kes, currency)}</div>
                 </div>
               ))}
               <div style={{ borderTop: `1px solid ${brand}22`, marginTop: 8, paddingTop: 8, display: 'flex', justifyContent: 'space-between' }}>
-                <div style={{ fontSize: 12, color: '#9b6070' }}>Total · {selected.services.reduce((t, s) => t + (s.duration_minutes || 60), 0)} min</div>
+                <div style={{ fontSize: 12, color: '#9b6070' }}>Total Â· {selected.services.reduce((t, s) => t + (s.duration_minutes || 60), 0)} min</div>
                 <div style={{ fontSize: 14, fontWeight: 800, color: brand }}>{fmtPrice(selected.services.reduce((t, s) => t + (s.price_kes || 0), 0), currency)}</div>
               </div>
             </div>
@@ -436,14 +434,14 @@ export default function BookingPage() {
 
             <button onClick={() => setStep(3)}
               style={{ width: '100%', padding: '14px', borderRadius: 14, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', border: 'none', fontWeight: 800, fontSize: 16, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', boxShadow: `0 6px 20px ${brand}44` }}
-            >Continue →</button>
+            >Continue â†’</button>
           </div>
         )}
 
-        {/* STEP 3 — Customer details */}
+        {/* STEP 3 â€” Customer details */}
         {step === 3 && (
           <div className="fade-up">
-            <button onClick={() => setStep(2)} style={{ background: 'none', border: 'none', color: brand, fontWeight: 700, fontSize: 13, cursor: 'pointer', marginBottom: 16, padding: 0 }}>← Back</button>
+            <button onClick={() => setStep(2)} style={{ background: 'none', border: 'none', color: brand, fontWeight: 700, fontSize: 13, cursor: 'pointer', marginBottom: 16, padding: 0 }}>â† Back</button>
             <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#3d1020', fontSize: 20, marginBottom: 16 }}>Your details</h2>
 
             <div style={{ background: '#fff', borderRadius: 12, padding: '14px 16px', marginBottom: 20, border: '1px solid #f0e4e8' }}>
@@ -470,19 +468,19 @@ export default function BookingPage() {
                   style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: '1.5px solid #f0e4e8', fontSize: 15, fontFamily: 'Nunito,sans-serif', outline: 'none', boxSizing: 'border-box' }}
                 />
                 {selected.name && (() => { try { const s = JSON.parse(localStorage.getItem(`booking_${slug}`)); return s?.name === selected.name } catch { return false } })() && (
-                  <div style={{ fontSize: 11, color: '#059669', marginTop: 4, fontWeight: 600 }}>✓ Welcome back!</div>
+                  <div style={{ fontSize: 11, color: '#059669', marginTop: 4, fontWeight: 600 }}>âœ“ Welcome back!</div>
                 )}
               </div>
               <div>
                 <label style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9b6070', display: 'block', marginBottom: 6 }}>Phone number *</label>
-                <input placeholder="+254…" type="tel" value={selected.phone}
+                <input placeholder="+254â€¦" type="tel" value={selected.phone}
                   onChange={e => setSelected(s => ({ ...s, phone: e.target.value }))}
                   style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: '1.5px solid #f0e4e8', fontSize: 15, fontFamily: 'Nunito,sans-serif', outline: 'none', boxSizing: 'border-box' }}
                 />
               </div>
               <div>
                 <label style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9b6070', display: 'block', marginBottom: 6 }}>Special requests (optional)</label>
-                <textarea placeholder="Any preferences, allergies, special requests…" value={selected.notes}
+                <textarea placeholder="Any preferences, allergies, special requestsâ€¦" value={selected.notes}
                   onChange={e => setSelected(s => ({ ...s, notes: e.target.value }))}
                   rows={3}
                   style={{ width: '100%', padding: '12px 14px', borderRadius: 12, border: '1.5px solid #f0e4e8', fontSize: 14, fontFamily: 'Nunito,sans-serif', outline: 'none', resize: 'vertical', boxSizing: 'border-box' }}
@@ -490,27 +488,27 @@ export default function BookingPage() {
               </div>
 
               {error && (
-                <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 10, padding: '10px 14px', fontSize: 13, color: '#dc2626', fontWeight: 600 }}>⚠️ {error}</div>
+                <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 10, padding: '10px 14px', fontSize: 13, color: '#dc2626', fontWeight: 600 }}>âš ï¸ {error}</div>
               )}
 
               <button onClick={handleSubmit} disabled={submitting}
                 style={{ width: '100%', padding: '15px', borderRadius: 14, background: submitting ? '#f0e4e8' : `linear-gradient(135deg,${brand},${brand}cc)`, color: submitting ? '#9b6070' : '#fff', border: 'none', fontWeight: 800, fontSize: 16, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'Nunito,sans-serif', boxShadow: submitting ? 'none' : `0 6px 20px ${brand}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 52, marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
               >
-                {submitting ? <><div style={{ width: 16, height: 16, border: '2px solid #9b6070', borderTop: '2px solid #c8456a', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> Booking…</> : '✅ Confirm Booking'}
+                {submitting ? <><div style={{ width: 16, height: 16, border: '2px solid #9b6070', borderTop: '2px solid #c8456a', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} /> Bookingâ€¦</> : 'âœ… Confirm Booking'}
               </button>
             </div>
           </div>
         )}
 
-        {/* STEP 4 — Success */}
+        {/* STEP 4 â€” Success */}
         {step === 4 && (
           <div className="fade-up" style={{ textAlign: 'center', paddingTop: 20 }}>
-            <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#d1fae5', border: '3px solid #059669', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: 36 }}>✅</div>
+            <div style={{ width: 80, height: 80, borderRadius: '50%', background: '#d1fae5', border: '3px solid #059669', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', fontSize: 36 }}>âœ…</div>
             <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#3d1020', fontSize: 24, marginBottom: 8 }}>You're booked!</h2>
             <p style={{ color: '#9b6070', fontSize: 14, marginBottom: 4 }}>{shop.name} will confirm your appointment shortly.</p>
-            {/* G3 — let user know WhatsApp was already opened */}
+            {/* G3 â€” let user know WhatsApp was already opened */}
             {shop.phone && (
-              <p style={{ color: '#059669', fontSize: 13, fontWeight: 600, marginBottom: 20 }}>📲 WhatsApp opened automatically — just hit Send!</p>
+              <p style={{ color: '#059669', fontSize: 13, fontWeight: 600, marginBottom: 20 }}>ðŸ“² WhatsApp opened automatically â€” just hit Send!</p>
             )}
 
             <div style={{ background: '#fff', borderRadius: 14, padding: '20px', marginBottom: 24, border: '1px solid #f0e4e8', textAlign: 'left' }}>
@@ -530,16 +528,16 @@ export default function BookingPage() {
               ))}
             </div>
 
-            {/* G3 — fallback manual button in case popup was blocked */}
+            {/* G3 â€” fallback manual button in case popup was blocked */}
             {shop.phone && (
               <a href={`https://wa.me/${shop.phone.replace(/[^0-9]/g, '')}?text=${waMessage}`}
                 target="_blank" rel="noopener noreferrer"
                 style={{ display: 'block', width: '100%', padding: '14px', borderRadius: 14, background: '#25D366', color: '#fff', border: 'none', fontWeight: 800, fontSize: 15, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', textDecoration: 'none', textAlign: 'center', marginBottom: 12, boxSizing: 'border-box' }}
-              >📲 Confirm on WhatsApp</a>
+              >ðŸ“² Confirm on WhatsApp</a>
             )}
 
             <p style={{ fontSize: 12, color: '#b09090', marginTop: 16 }}>
-              Powered by <strong style={{ color: brand }}>SalesTrack</strong> · Booking system for African businesses
+              Powered by <strong style={{ color: brand }}>SalesTrack</strong> Â· Booking system for African businesses
             </p>
           </div>
         )}

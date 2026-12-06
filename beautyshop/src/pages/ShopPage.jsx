@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+﻿import { useEffect, useState, useRef } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { pickPreset } from '../lib/shopPresets'
 import pb, { C, PB_URL } from '../lib/pb'
@@ -6,15 +6,15 @@ import { fetchPublicShop, fetchCatalog } from '../lib/publicShop'
 import { computeIsLocked } from '../context/AuthContext'
 import { r2 } from '../lib/utils'
 
-// ─── helpers ───────────────────────────────────────────────────────────────
+// â”€â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const CAT_EMOJI = {
-  hair: '💇', nails: '💅', skin: '✨', body: '💆',
-  lashes: '👁️', makeup: '💄', repairs: '🔧',
-  electronics: '🔌', retail: '🛒', food: '🍽️', other: '🌸',
+  hair: 'ðŸ’‡', nails: 'ðŸ’…', skin: 'âœ¨', body: 'ðŸ’†',
+  lashes: 'ðŸ‘ï¸', makeup: 'ðŸ’„', repairs: 'ðŸ”§',
+  electronics: 'ðŸ”Œ', retail: 'ðŸ›’', food: 'ðŸ½ï¸', other: 'ðŸŒ¸',
 }
-const getCatEmoji = (cat) => CAT_EMOJI[cat] || '✨'
+const getCatEmoji = (cat) => CAT_EMOJI[cat] || 'âœ¨'
 
-// Staff avatar fallback — deterministic color + initials when no photo exists.
+// Staff avatar fallback â€” deterministic color + initials when no photo exists.
 // If a `photo` file field is ever added to bs_staff, the render code below
 // already checks for it first and will use it automatically.
 const AVATAR_PALETTE = ['#c8456a', '#8b2550', '#d97706', '#059669', '#3b82f6', '#7c3aed']
@@ -29,7 +29,7 @@ function getAvatarColor(name) {
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0
   return AVATAR_PALETTE[hash % AVATAR_PALETTE.length]
 }
-const RATING_LABELS = { 1: '😞 Poor', 2: '😐 Fair', 3: '🙂 Good', 4: '😃 Very Good', 5: '🤩 Excellent' }
+const RATING_LABELS = { 1: 'ðŸ˜ž Poor', 2: 'ðŸ˜ Fair', 3: 'ðŸ™‚ Good', 4: 'ðŸ˜ƒ Very Good', 5: 'ðŸ¤© Excellent' }
 
 const STAFF_ROLE_LABEL = {
   stylist: 'Stylist', nail_tech: 'Nail Technician', skin_therapist: 'Skin Therapist',
@@ -40,8 +40,8 @@ function fmtPrice(n, currency) {
   const amount = Number(n)
   switch ((currency || 'KES').toUpperCase()) {
     case 'USD': return `$${amount.toLocaleString('en-US')}`
-    case 'GBP': return `£${amount.toLocaleString('en-GB')}`
-    case 'EUR': return `€${amount.toLocaleString()}`
+    case 'GBP': return `Â£${amount.toLocaleString('en-GB')}`
+    case 'EUR': return `â‚¬${amount.toLocaleString()}`
     default:    return `KES ${amount.toLocaleString('en-KE')}`
   }
 }
@@ -63,9 +63,9 @@ function getOpenStatus(businessHours) {
   const openM  = oh * 60 + om
   const closeM = ch * 60 + cm
   if (nowM < openM)  return { open: false, label: `Opens at ${hrs.open}`,  nextOpen: null }
-  if (nowM >= closeM) return { open: false, label: `Closed · Was open until ${hrs.close}`, nextOpen: getNextOpen(businessHours, dowJS) }
+  if (nowM >= closeM) return { open: false, label: `Closed Â· Was open until ${hrs.close}`, nextOpen: getNextOpen(businessHours, dowJS) }
   const left = closeM - nowM
-  return { open: true, label: `Open now · Closes ${hrs.close}${left <= 60 ? ` (${left}m left)` : ''}`, nextOpen: null }
+  return { open: true, label: `Open now Â· Closes ${hrs.close}${left <= 60 ? ` (${left}m left)` : ''}`, nextOpen: null }
 }
 
 function getNextOpen(bh, todayDow) {
@@ -87,12 +87,12 @@ function toWaPhone(phone) {
   return p
 }
 
-// ─── mini cart logic ────────────────────────────────────────────────────────
+// â”€â”€â”€ mini cart logic â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function buildWhatsAppOrder(cart, shop, bookingUrl, note) {
-  const lines = cart.map(i => `• ${i.name} x${i.qty} — ${fmtPrice(i.price_kes * i.qty, shop.currency)}`)
+  const lines = cart.map(i => `â€¢ ${i.name} x${i.qty} â€” ${fmtPrice(i.price_kes * i.qty, shop.currency)}`)
   const total = cart.reduce((s, i) => s + i.price_kes * i.qty, 0)
   return [
-    `🛍️ *Order from ${shop.name}*`,
+    `ðŸ›ï¸ *Order from ${shop.name}*`,
     ``,
     ...lines,
     ``,
@@ -101,11 +101,11 @@ function buildWhatsAppOrder(cart, shop, bookingUrl, note) {
     ...(note && note.trim() ? ['*Note:* ' + note.trim().slice(0, 300), ''] : []),
     `Please confirm availability and payment details.`,
     ``,
-    `_Sent via ${shop.name}'s online store · ${bookingUrl}_`,
+    `_Sent via ${shop.name}'s online store Â· ${bookingUrl}_`,
   ].join('\n')
 }
 
-// ─── skeleton loader ────────────────────────────────────────────────────────
+// â”€â”€â”€ skeleton loader â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function Ico({ n, s = 16, c = 'currentColor' }) {
   const P = {
     pin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></>,
@@ -144,7 +144,7 @@ function Skeleton({ w = '100%', h = 16, r = 8, mb = 0 }) {
   )
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 export default function ShopPage() {
   const { slug } = useParams()
 
@@ -191,10 +191,7 @@ export default function ShopPage() {
         setShop(shopRes); gotShop = true
         const catalogP = fetchCatalog(slug)
         const [svcs, prods, staffList, reviewsList, galleryItems] = await Promise.all([
-          pb.collection(C.SERVICES).getList(1, 200, {
-            filter: `shop_id="${shopRes.id}" && is_active=true`,
-            sort: 'category,name', '$autoCancel': false,
-          }).then(r => r.items),
+          catalogP.then(c => c.services || []),
           catalogP.then(c => c.products),
           catalogP.then(c => c.staff).catch(() => []),
           pb.collection('bs_reviews').getList(1, 50, {
@@ -221,7 +218,7 @@ export default function ShopPage() {
     load()
   }, [slug])
 
-  // ── SEO meta tags (og:*, twitter:*) ─────────────────────────────────────
+  // â”€â”€ SEO meta tags (og:*, twitter:*) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // Injects/updates document.title and social-preview meta tags once shop
   // data is loaded, so WhatsApp/Twitter/Facebook link previews show the
   // shop name, tagline and cover photo instead of a blank link. Cleans up
@@ -229,7 +226,7 @@ export default function ShopPage() {
   useEffect(() => {
     if (!shop) return
     const prevTitle = document.title
-    document.title = shop.tagline ? `${shop.name} · ${shop.tagline}` : (shop.name || prevTitle)
+    document.title = shop.tagline ? `${shop.name} Â· ${shop.tagline}` : (shop.name || prevTitle)
 
     const seoImage = shop.cover_image
       ? `${PB_URL}/api/files/${shop.collectionId}/${shop.id}/${shop.cover_image}?thumb=1200x630`
@@ -268,8 +265,8 @@ export default function ShopPage() {
     }
   }, [shop])
 
-  // ── URL deep-linking (tab + category) ───────────────────────────────────
-  // Restores tab/category from the URL once shop data has loaded — lets a
+  // â”€â”€ URL deep-linking (tab + category) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Restores tab/category from the URL once shop data has loaded â€” lets a
   // category or tab be bookmarked/shared directly (?tab=products&cat=hair)
   useEffect(() => {
     if (urlInitDone.current || !shop) return
@@ -320,7 +317,7 @@ export default function ShopPage() {
     }, { replace: true })
   }
 
-  // ── item detail view (services + products) ─────────────────────────────
+  // â”€â”€ item detail view (services + products) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const resolveCategoryName = (p) => {
     const exp = p.expand?.category_id
     if (!exp) return null
@@ -369,7 +366,7 @@ export default function ShopPage() {
     ? products.filter(p => p.id !== detailProduct.id && (resolveCategoryName(p) || 'Uncategorized') === (resolveCategoryName(detailProduct) || 'Uncategorized')).slice(0, 4)
     : []
 
-  // ── cart helpers ──────────────────────────────────────────────────────────
+  // â”€â”€ cart helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const addToCart = (product) => {
     setCart(prev => {
       const existing = prev.find(i => i.id === product.id)
@@ -400,7 +397,7 @@ export default function ShopPage() {
     return matchSearch && matchCat
   })
 
-  // ── html2canvas story card share ───────────────────────────────────────
+  // â”€â”€ html2canvas story card share â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [sharing,    setSharing]    = useState(false)
   const storyCardRef = useRef(null)
   const [downloadingPriceList, setDownloadingPriceList] = useState(false)
@@ -445,7 +442,7 @@ export default function ShopPage() {
     }
   }
 
-  // ── html2canvas price list download ──────────────────────────────────
+  // â”€â”€ html2canvas price list download â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const downloadPriceList = async () => {
     if (downloadingPriceList) return
     setDownloadingPriceList(true)
@@ -455,26 +452,26 @@ export default function ShopPage() {
       setDownloadingPriceList(false)
     }, 10000)
     try {
-      console.log('Price list: step 1 — checking html2canvas')
+      console.log('Price list: step 1 â€” checking html2canvas')
       const h2c = window.html2canvas
       if (!h2c) { clearTimeout(safetyTimeout); alert('Price list loading, please try again in a moment.'); setDownloadingPriceList(false); return }
       const node = priceListRef.current
       if (!node) { clearTimeout(safetyTimeout); setDownloadingPriceList(false); return }
-      console.log('Price list: step 2 — node found, making visible')
+      console.log('Price list: step 2 â€” node found, making visible')
       node.style.display = 'flex'
       await new Promise(r => setTimeout(r, 80)) // let fonts paint
-      console.log('Price list: step 3 — calling html2canvas')
+      console.log('Price list: step 3 â€” calling html2canvas')
       const canvas = await h2c(node, { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' })
-      console.log('Price list: step 4 — canvas captured', canvas.width, canvas.height)
+      console.log('Price list: step 4 â€” canvas captured', canvas.width, canvas.height)
       node.style.display = 'none'
       canvas.toBlob((blob) => {
-        console.log('Price list: step 5 — blob created', blob?.size)
+        console.log('Price list: step 5 â€” blob created', blob?.size)
         try {
           const url = URL.createObjectURL(blob)
           const a   = document.createElement('a')
           a.href = url; a.download = `${shop?.slug || 'shop'}-price-list.png`; a.click()
           setTimeout(() => URL.revokeObjectURL(url), 3000)
-          console.log('Price list: step 6 — download triggered')
+          console.log('Price list: step 6 â€” download triggered')
         } catch (blobErr) {
           console.error('Price list: blob handling error', blobErr)
         }
@@ -488,7 +485,7 @@ export default function ShopPage() {
     }
   }
 
-  // ── scroll-reveal ──────────────────────────────────────────────────────
+  // â”€â”€ scroll-reveal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const revealRef = useRef(null)
   useEffect(() => {
     // Small delay lets React commit the new tab's DOM before we query it
@@ -531,7 +528,7 @@ export default function ShopPage() {
         review_text: text,
         is_approved: false,
       })
-      // G3-style WhatsApp nudge — opens immediately so the owner finds out
+      // G3-style WhatsApp nudge â€” opens immediately so the owner finds out
       // about a new pending review without relying on the sidebar badge.
       // Silent no-op if the shop has no phone number on file. Fallback
       // button shown in the success screen below in case a popup blocker
@@ -539,14 +536,14 @@ export default function ShopPage() {
       const ownerWaPhone = toWaPhone(shop.phone)
       if (ownerWaPhone) {
         const nudgeMsg = [
-          `⭐ *New review on your shop page!*`,
+          `â­ *New review on your shop page!*`,
           ``,
           `${name} left a ${rating}-star review:`,
-          `"${text.length > 120 ? text.slice(0, 120) + '…' : text}"`,
+          `"${text.length > 120 ? text.slice(0, 120) + 'â€¦' : text}"`,
           ``,
           `Open Reviews in your dashboard to approve and reply.`,
           ``,
-          `_${shop.name} · Powered by SalesTrack_`,
+          `_${shop.name} Â· Powered by SalesTrack_`,
         ].join('\n')
         const url = `https://wa.me/${ownerWaPhone}?text=${encodeURIComponent(nudgeMsg)}`
         setReviewNudgeUrl(url)
@@ -559,13 +556,13 @@ export default function ShopPage() {
       setTimeout(() => { setReviewModalOpen(false); setReviewSubmitted(false); setReviewNudgeUrl(null) }, 2200)
     } catch (err) {
       console.error('Review submit error:', err)
-      alert('Could not submit your review — please try again.')
+      alert('Could not submit your review â€” please try again.')
     } finally {
       setSavingReview(false)
     }
   }
 
-  // ── loading skeleton ──────────────────────────────────────────────────────
+  // â”€â”€ loading skeleton â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (loading) return (
     <div style={{ minHeight: '100vh', background: '#FAFAF8', fontFamily: 'Nunito,sans-serif' }}>
       <style>{`@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
@@ -597,19 +594,19 @@ export default function ShopPage() {
   if (notFound) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FAFAF8', fontFamily: 'Nunito,sans-serif', padding: 24 }}>
       <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 64, marginBottom: 16 }}>🔍</div>
+        <div style={{ fontSize: 64, marginBottom: 16 }}>ðŸ”</div>
         <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#10201C', margin: '0 0 8px' }}>Shop not found</h2>
         <p style={{ color: '#52635E', margin: 0 }}>This link may be incorrect or the shop may have moved.</p>
       </div>
     </div>
   )
 
-  // AUTOLOCK — public shop page must respect the same lock state as the
+  // AUTOLOCK â€” public shop page must respect the same lock state as the
   // owner-facing app. See computeIsLocked() in AuthContext.jsx for the rule.
   if (computeIsLocked(shop)) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FAFAF8', fontFamily: 'Nunito,sans-serif', padding: 24 }}>
       <div style={{ textAlign: 'center', maxWidth: 360 }}>
-        <div style={{ fontSize: 56, marginBottom: 16 }}>🛍️</div>
+        <div style={{ fontSize: 56, marginBottom: 16 }}>ðŸ›ï¸</div>
         <h2 style={{ fontFamily: 'Playfair Display,serif', color: '#10201C', margin: '0 0 8px' }}>This shop's page is temporarily unavailable</h2>
         <p style={{ color: '#52635E', margin: 0 }}>Please check back soon, or contact the business directly if you need to reach them.</p>
       </div>
@@ -649,7 +646,7 @@ export default function ShopPage() {
   const hasAbout    = !!(shop.about_text || shop.founded_year || staff.length > 0 || reviews.length > 0)
   const hasHours    = !!(shop.business_hours && Object.keys(shop.business_hours).length > 0)
 
-  // ── Gallery computed values ────────────────────────────────────────────
+  // â”€â”€ Gallery computed values â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const galleryImages = gallery.flatMap(item =>
     (item.images || []).map((filename, idx) => ({
       id: `${item.id}-${filename}`,
@@ -689,7 +686,7 @@ export default function ShopPage() {
     hasHours    && { key: 'hours',    label: `Hours`,     count: null },
   ].filter(Boolean)
 
-  // ── render ────────────────────────────────────────────────────────────────
+  // â”€â”€ render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAF8', fontFamily: 'Nunito,sans-serif', paddingBottom: 120 }}>
       <style>{`
@@ -705,7 +702,7 @@ export default function ShopPage() {
         .slide-up  { animation: slideUp .3s cubic-bezier(.4,0,.2,1) forwards }
         .scale-in  { animation: scaleIn .22s ease forwards }
 
-        /* scroll-reveal — attached by IntersectionObserver on mount */
+        /* scroll-reveal â€” attached by IntersectionObserver on mount */
         .reveal { opacity:0; transform:translateY(22px); transition:opacity .48s ease, transform .48s ease; }
         .revealed { opacity:1; transform:translateY(0); }
 
@@ -729,7 +726,7 @@ export default function ShopPage() {
         ::-webkit-scrollbar-thumb { background:#D5DEDA; border-radius:4px; }
       `}</style>
 
-      {/* ══ HERO ══════════════════════════════════════════════════════════ */}
+      {/* â•â• HERO â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div ref={heroRef} style={{ position: 'relative' }}>
 
         {/* Cover photo with full overlay stack */}
@@ -740,17 +737,17 @@ export default function ShopPage() {
             : `linear-gradient(135deg, ${brand} 0%, ${brand}cc 100%)`,
           position: 'relative', overflow: 'visible',
         }}>
-          {/* Deep gradient from bottom — always present so text is readable */}
+          {/* Deep gradient from bottom â€” always present so text is readable */}
           {!coverUrl && (<div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: heroPat(sectorPreset.key).img, backgroundSize: heroPat(sectorPreset.key).size }} />)}
 <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,.04) 0%, rgba(0,0,0,.18) 40%, rgba(0,0,0,.72) 100%)' }} />
 
-          {/* Share button — top right */}
+          {/* Share button â€” top right */}
           <button onClick={shareShopLink}
             style={{ position: 'absolute', top: 14, right: 'max(14px, calc(50% - 304px))', zIndex: 4, background: 'rgba(255,255,255,.18)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,.32)', borderRadius: 20, padding: '6px 14px', color: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}>
             {copied ? 'Copied!' : <><Ico n="share" s={14} c="#fff" /> Share</>}
           </button>
 
-          {/* Open/Closed badge — top left on cover */}
+          {/* Open/Closed badge â€” top left on cover */}
           {openStatus && (
             <div style={{ position: 'absolute', top: 14, left: 'max(14px, calc(50% - 304px))', zIndex: 4, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 20, background: 'rgba(0,0,0,.38)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', border: `1px solid ${openStatus.open ? 'rgba(5,150,105,.5)' : 'rgba(217,119,6,.4)'}` }}>
               <span className={openStatus.open ? 'live-dot' : ''} style={{ width: 7, height: 7, borderRadius: '50%', background: openStatus.open ? '#34d399' : '#fbbf24', display: 'inline-block', flexShrink: 0 }} />
@@ -766,18 +763,18 @@ export default function ShopPage() {
             }
           </div>
 
-          {/* Tagline + Est. badge overlaid on photo — bottom right */}
+          {/* Tagline + Est. badge overlaid on photo â€” bottom right */}
           <div style={{ position: 'absolute', bottom: 14, right: 'max(14px, calc(50% - 304px))', zIndex: 4, textAlign: 'right' }}>
             {Number(shop.founded_year) > 0 && (
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'rgba(0,0,0,.42)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', borderRadius: 12, padding: '3px 10px', border: `1px solid ${brand}66` }}>
-                <span style={{ fontSize: 12 }}>🏆</span>
+                <span style={{ fontSize: 12 }}>ðŸ†</span>
                 <span style={{ fontSize: 11, fontWeight: 800, color: '#fff', letterSpacing: '.04em' }}>Est. {shop.founded_year}</span>
               </div>
             )}
           </div>
         </div>
 
-        {/* Name + info card below cover — logo offset accounted for */}
+        {/* Name + info card below cover â€” logo offset accounted for */}
         <div style={{ maxWidth: 640, margin: '0 auto', padding: '0 16px' }}>
           {/* Name row: padded left to clear the overlapping logo */}
           <div style={{ paddingLeft: 100, paddingTop: 8, paddingBottom: 4, minHeight: 48 }}>
@@ -791,7 +788,7 @@ export default function ShopPage() {
             {shop.address && (
               <a href={`https://maps.google.com/?q=${mapQuery}`} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#52635E', textDecoration: 'none', background: '#fff', border: '1px solid #D5DEDA', borderRadius: 8, padding: '4px 10px' }}>
-                <Ico n="pin" s={13} c={brand} /> {shop.address.length > 38 ? shop.address.slice(0, 38) + '…' : shop.address}
+                <Ico n="pin" s={13} c={brand} /> {shop.address.length > 38 ? shop.address.slice(0, 38) + 'â€¦' : shop.address}
               </a>
             )}
             {shop.instagram && (
@@ -815,7 +812,7 @@ export default function ShopPage() {
               {(services.length > 0 || !hasProducts) ? 'Book Appointment' : sectorPreset.shopButton}
             </a>
             {waPhone && (
-              <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! ${sectorPreset.chatLine} 😊`)}`}
+              <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! ${sectorPreset.chatLine} ðŸ˜Š`)}`}
                 target="_blank" rel="noopener noreferrer"
                 style={{ padding: '13px 18px', minHeight: 48, borderRadius: 14, background: '#25D366', color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <Ico n="chat" s={16} c="#fff" /> Chat
@@ -831,13 +828,13 @@ export default function ShopPage() {
         </div>
       </div>
 
-      {/* ══ SOCIAL PROOF BAR ═════════════════════════════════════════════ */}
+      {/* â•â• SOCIAL PROOF BAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div style={{ maxWidth: 640, margin: '18px auto 0', padding: '0 16px' }}>
         {(services.length > 0 || Number(shop.founded_year) > 0) && (
           <div className="fade-up reveal" style={{ display: 'flex', background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA', overflow: 'hidden', boxShadow: '0 2px 12px rgba(16,32,28,.07)' }}>
             {[
-              services.length > 0 && { icon: '💅', value: services.length, label: 'Services' },
-              shop.founded_year   && { icon: '🏆', value: `Est. ${shop.founded_year}`, label: 'Founded' },
+              services.length > 0 && { icon: 'ðŸ’…', value: services.length, label: 'Services' },
+              shop.founded_year   && { icon: 'ðŸ†', value: `Est. ${shop.founded_year}`, label: 'Founded' },
             ].filter(Boolean).map((s, i, arr) => (
               <div key={i} style={{ flex: 1, textAlign: 'center', padding: '12px 6px', borderRight: i < arr.length - 1 ? '1px solid #D5DEDA' : 'none' }}>
                 <div style={{ fontSize: 18 }}>{s.icon}</div>
@@ -849,7 +846,7 @@ export default function ShopPage() {
         )}
       </div>
 
-      {/* ══ TABS ══════════════════════════════════════════════════════════ */}
+      {/* â•â• TABS â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div style={{ maxWidth: 640, margin: '18px auto 0', padding: '0 16px' }}>
         <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2, scrollbarWidth: 'none' }}>
           {tabs.map(t => (
@@ -861,15 +858,15 @@ export default function ShopPage() {
         </div>
       </div>
 
-      {/* ══ CONTENT ═══════════════════════════════════════════════════════ */}
+      {/* â•â• CONTENT â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div style={{ maxWidth: 640, margin: '16px auto 0', padding: '0 16px' }}>
 
-        {/* ── SERVICES TAB ── */}
+        {/* â”€â”€ SERVICES TAB â”€â”€ */}
         {tab === 'services' && (
           <div className="fade-up">
             {services.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '48px 24px', background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA' }}>
-                <div style={{ fontSize: 48, marginBottom: 12 }}>💅</div>
+                <div style={{ fontSize: 48, marginBottom: 12 }}>ðŸ’…</div>
                 <p style={{ color: '#52635E', margin: 0 }}>No services listed yet.</p>
                 {shop.phone && <a href={`tel:${shop.phone}`} style={{ color: brand, fontWeight: 700 }}>{shop.phone}</a>}
               </div>
@@ -881,7 +878,7 @@ export default function ShopPage() {
                     <input
                       value={serviceSearch}
                       onChange={e => setServiceSearch(e.target.value)}
-                      placeholder="Search services…"
+                      placeholder="Search servicesâ€¦"
                       style={{ width: '100%', padding: '11px 14px 11px 38px', borderRadius: 12, border: '1.5px solid #D5DEDA', fontSize: 14, fontFamily: 'Nunito,sans-serif', boxSizing: 'border-box', outline: 'none', background: '#fff' }}
                     />
                   </div>
@@ -903,7 +900,7 @@ export default function ShopPage() {
 
                 {filteredServices.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '40px 20px', background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA' }}>
-                    <div style={{ fontSize: 40, marginBottom: 10 }}>🔍</div>
+                    <div style={{ fontSize: 40, marginBottom: 10 }}>ðŸ”</div>
                     <p style={{ color: '#52635E', margin: 0 }}>No services match your search.</p>
                   </div>
                 ) : (
@@ -929,16 +926,16 @@ export default function ShopPage() {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 700, fontSize: 14, color: '#1a1a1f', marginBottom: 2 }}>{svc.name}</div>
                             {svc.description && <div style={{ fontSize: 12, color: '#52635E', marginBottom: 5, lineHeight: 1.4 }}>{svc.description}</div>}
-                            {/* Duration · Price on one line */}
+                            {/* Duration Â· Price on one line */}
                             <div style={{ fontSize: 12, color: '#52635E', fontWeight: 600 }}>
-                              ⏱ {svc.duration_minutes} min
-                              <span style={{ margin: '0 6px', opacity: .4 }}>·</span>
+                              â± {svc.duration_minutes} min
+                              <span style={{ margin: '0 6px', opacity: .4 }}>Â·</span>
                               <span style={{ color: brand, fontWeight: 800, fontFamily: 'Playfair Display,serif', fontSize: 13 }}>{fmtPrice(svc.price_kes, shop.currency)}</span>
                             </div>
                           </div>
                           <a href={`${bookingUrl}?service=${encodeURIComponent(svc.name)}`} onClick={e => e.stopPropagation()}
                             style={{ padding: '8px 16px', borderRadius: 10, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontSize: 12, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: `0 2px 8px ${brand}33`, flexShrink: 0 }}>
-                            Book →
+                            Book â†’
                           </a>
                         </div>
                       </div>
@@ -957,14 +954,14 @@ export default function ShopPage() {
                 <p style={{ fontSize: 13, color: '#52635E', margin: '0 0 14px' }}>Pick your service, choose your stylist and confirm in under 60 seconds.</p>
                 <a href={bookingUrl}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '12px 28px', borderRadius: 12, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 800, fontSize: 14, textDecoration: 'none', boxShadow: `0 4px 16px ${brand}44` }}>
-                  📅 Book an Appointment
+                  ðŸ“… Book an Appointment
                 </a>
               </div>
             )}
           </div>
         )}
 
-        {/* ── PRODUCTS / SHOP TAB ── */}
+        {/* â”€â”€ PRODUCTS / SHOP TAB â”€â”€ */}
         {tab === 'products' && hasProducts && (
           <div className="fade-up">
             {/* Cart summary banner */}
@@ -972,7 +969,7 @@ export default function ShopPage() {
               <div onClick={() => setCartOpen(true)}
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: brand, borderRadius: 14, padding: '13px 18px', marginBottom: 16, cursor: 'pointer', boxShadow: `0 4px 16px ${brand}44` }}>
                 <div style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}><Ico n="cart" s={16} c="#fff" /> {cartCount} item{cartCount !== 1 ? 's' : ''} in cart</div>
-                <div style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>{fmtPrice(cartTotal, shop.currency)} →</div>
+                <div style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>{fmtPrice(cartTotal, shop.currency)} â†’</div>
               </div>
             )}
 
@@ -983,7 +980,7 @@ export default function ShopPage() {
                 <input
                   value={productSearch}
                   onChange={e => setProductSearch(e.target.value)}
-                  placeholder="Search products…"
+                  placeholder="Search productsâ€¦"
                   style={{ width: '100%', padding: '11px 14px 11px 38px', borderRadius: 12, border: '1.5px solid #D5DEDA', fontSize: 14, fontFamily: 'Nunito,sans-serif', boxSizing: 'border-box', outline: 'none', background: '#fff' }}
                 />
               </div>
@@ -1093,7 +1090,7 @@ export default function ShopPage() {
           </div>
         )}
 
-        {/* ── ABOUT TAB ── */}
+        {/* â”€â”€ ABOUT TAB â”€â”€ */}
         {tab === 'about' && hasAbout && (
           <div className="fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
@@ -1104,8 +1101,8 @@ export default function ShopPage() {
                 <p style={{ fontSize: 14, color: '#10201C', lineHeight: 1.8, margin: 0 }}>{shop.about_text}</p>
                 {Number(shop.founded_year) > 0 && (
                   <div style={{ marginTop: 16, display: 'inline-flex', alignItems: 'center', gap: 8, background: `${brand}11`, padding: '8px 14px', borderRadius: 10 }}>
-                    <span style={{ fontSize: 18 }}>🏆</span>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: brand }}>Serving customers since {shop.founded_year} · {new Date().getFullYear() - shop.founded_year} years of excellence</span>
+                    <span style={{ fontSize: 18 }}>ðŸ†</span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: brand }}>Serving customers since {shop.founded_year} Â· {new Date().getFullYear() - shop.founded_year} years of excellence</span>
                   </div>
                 )}
               </div>
@@ -1117,34 +1114,34 @@ export default function ShopPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {shop.phone && (
                   <a href={`tel:${shop.phone}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: '#FAFAF8', borderRadius: 10, textDecoration: 'none', color: '#10201C' }}>
-                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>📞</span>
+                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>ðŸ“ž</span>
                     <div><div style={{ fontSize: 11, color: '#52635E', fontWeight: 700 }}>PHONE</div><div style={{ fontSize: 14, fontWeight: 600 }}>{shop.phone}</div></div>
                   </a>
                 )}
                 {waPhone && (
                   <a href={`https://wa.me/${waPhone}`} target="_blank" rel="noopener noreferrer"
                     style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: '#f0fdf4', borderRadius: 10, textDecoration: 'none', color: '#166534' }}>
-                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>💬</span>
+                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>ðŸ’¬</span>
                     <div><div style={{ fontSize: 11, color: '#4ade80', fontWeight: 700 }}>WHATSAPP</div><div style={{ fontSize: 14, fontWeight: 600 }}>Chat with us</div></div>
                   </a>
                 )}
                 {shop.email && (
                   <a href={`mailto:${shop.email}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: '#FAFAF8', borderRadius: 10, textDecoration: 'none', color: '#10201C' }}>
-                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>✉️</span>
+                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>âœ‰ï¸</span>
                     <div><div style={{ fontSize: 11, color: '#52635E', fontWeight: 700 }}>EMAIL</div><div style={{ fontSize: 14, fontWeight: 600 }}>{shop.email}</div></div>
                   </a>
                 )}
                 {shop.address && (
                   <a href={`https://maps.google.com/?q=${mapQuery}`} target="_blank" rel="noopener noreferrer"
                     style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: '#FAFAF8', borderRadius: 10, textDecoration: 'none', color: '#10201C' }}>
-                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>📍</span>
+                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>ðŸ“</span>
                     <div><div style={{ fontSize: 11, color: '#52635E', fontWeight: 700 }}>LOCATION</div><div style={{ fontSize: 14, fontWeight: 600 }}>{shop.address}</div></div>
                   </a>
                 )}
                 {shop.instagram && (
                   <a href={`https://instagram.com/${shop.instagram.replace('@','')}`} target="_blank" rel="noopener noreferrer"
                     style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: '#FAFAF8', borderRadius: 10, textDecoration: 'none', color: '#10201C' }}>
-                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>📸</span>
+                    <span style={{ fontSize: 20, width: 32, textAlign: 'center' }}>ðŸ“¸</span>
                     <div><div style={{ fontSize: 11, color: '#52635E', fontWeight: 700 }}>INSTAGRAM</div><div style={{ fontSize: 14, fontWeight: 600 }}>{shop.instagram}</div></div>
                   </a>
                 )}
@@ -1183,7 +1180,7 @@ export default function ShopPage() {
               </div>
               <button onClick={() => setReviewModalOpen(true)}
                 style={{ padding: '10px 16px', borderRadius: 10, border: 'none', background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                ✍️ Write a Review
+                âœï¸ Write a Review
               </button>
             </div>
 
@@ -1195,13 +1192,13 @@ export default function ShopPage() {
               <div style={{ background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA', padding: '20px' }}>
                 <div style={{ fontWeight: 800, fontSize: 12, textTransform: 'uppercase', letterSpacing: '.08em', color: brand, marginBottom: 14 }}>Customer Reviews</div>
 
-                {/* ── Rating summary header ── */}
+                {/* â”€â”€ Rating summary header â”€â”€ */}
                 <div style={{ display: 'flex', gap: 18, alignItems: 'center', background: '#FAFAF8', borderRadius: 14, padding: '16px', marginBottom: 18 }}>
                   {/* Big average */}
                   <div style={{ textAlign: 'center', flexShrink: 0 }}>
                     <div style={{ fontFamily: 'Playfair Display,serif', fontSize: 40, fontWeight: 800, color: brand, lineHeight: 1 }}>{avgRating.toFixed(1)}</div>
                     <div style={{ fontSize: 16, color: '#d97706', letterSpacing: 1, marginTop: 3 }}>
-                      {'★'.repeat(Math.round(avgRating))}{'☆'.repeat(5 - Math.round(avgRating))}
+                      {'â˜…'.repeat(Math.round(avgRating))}{'â˜†'.repeat(5 - Math.round(avgRating))}
                     </div>
                     <div style={{ fontSize: 11, color: '#52635E', fontWeight: 600, marginTop: 4 }}>{reviews.length} review{reviews.length !== 1 ? 's' : ''}</div>
                   </div>
@@ -1212,7 +1209,7 @@ export default function ShopPage() {
                       return (
                         <div key={star} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <span style={{ fontSize: 10, fontWeight: 700, color: '#52635E', minWidth: 8, textAlign: 'right' }}>{star}</span>
-                          <span style={{ fontSize: 10, color: '#d97706' }}>★</span>
+                          <span style={{ fontSize: 10, color: '#d97706' }}>â˜…</span>
                           <div style={{ flex: 1, height: 6, borderRadius: 4, background: '#D5DEDA', overflow: 'hidden' }}>
                             <div style={{ width: `${pct}%`, height: '100%', background: pct > 0 ? `linear-gradient(90deg,${brand},${brand}cc)` : 'transparent', borderRadius: 4, transition: 'width .4s ease' }} />
                           </div>
@@ -1228,12 +1225,12 @@ export default function ShopPage() {
                     <div key={r.id} style={{ background: '#FAFAF8', borderRadius: 12, padding: '14px 16px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                         <span style={{ fontWeight: 700, fontSize: 13, color: '#1a1a1f' }}>{r.customer_name}</span>
-                        <span style={{ fontSize: 13, color: '#d97706' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+                        <span style={{ fontSize: 13, color: '#d97706' }}>{'â˜…'.repeat(r.rating)}{'â˜†'.repeat(5 - r.rating)}</span>
                       </div>
                       <p style={{ fontSize: 13, color: '#10201C', lineHeight: 1.6, margin: 0 }}>{r.review_text}</p>
                       {r.owner_reply && (
                         <div style={{ marginTop: 10, background: '#fff', borderRadius: 8, padding: '8px 12px', borderLeft: `3px solid ${brand}` }}>
-                          <div style={{ fontSize: 11, fontWeight: 700, color: brand, marginBottom: 3 }}>💬 {shop.name} responded</div>
+                          <div style={{ fontSize: 11, fontWeight: 700, color: brand, marginBottom: 3 }}>ðŸ’¬ {shop.name} responded</div>
                           <div style={{ fontSize: 12, color: '#10201C', lineHeight: 1.5 }}>{r.owner_reply}</div>
                         </div>
                       )}
@@ -1255,10 +1252,10 @@ export default function ShopPage() {
                   src={`https://maps.google.com/maps?q=${mapQuery}&output=embed&z=15`}
                 />
                 <div style={{ background: '#fff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 13, color: '#10201C', fontWeight: 600 }}>📍 {shop.address}</span>
+                  <span style={{ fontSize: 13, color: '#10201C', fontWeight: 600 }}>ðŸ“ {shop.address}</span>
                   <a href={`https://maps.google.com/?q=${mapQuery}`} target="_blank" rel="noopener noreferrer"
                     style={{ fontSize: 12, color: brand, fontWeight: 700, textDecoration: 'none' }}>
-                    Directions →
+                    Directions â†’
                   </a>
                 </div>
               </div>
@@ -1266,7 +1263,7 @@ export default function ShopPage() {
           </div>
         )}
 
-        {/* ── GALLERY TAB ── */}
+        {/* â”€â”€ GALLERY TAB â”€â”€ */}
         {tab === 'gallery' && hasGallery && (() => {
           // Before/after drag handler
           const handleBADrag = (imgId, e) => {
@@ -1286,7 +1283,7 @@ export default function ShopPage() {
           return (
             <div className="fade-up">
 
-              {/* ── Category filter pills ── */}
+              {/* â”€â”€ Category filter pills â”€â”€ */}
               {galleryCategories.length > 0 && (
                 <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 10, scrollbarWidth: 'none', marginBottom: 8 }}>
                   {['All', ...galleryCategories].map(cat => (
@@ -1312,13 +1309,13 @@ export default function ShopPage() {
                 </div>
               )}
 
-              {/* ── HERO / FEATURED photo — full width ── */}
+              {/* â”€â”€ HERO / FEATURED photo â€” full width â”€â”€ */}
               {featuredImg && (
                 <div className="reveal" style={{ marginBottom: 12, borderRadius: 18, overflow: 'hidden', position: 'relative', border: '2px solid #D5DEDA', boxShadow: `0 8px 32px ${brand}22` }}>
 
                   {featuredImg.isFeatured && (
                     <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 10, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontSize: 11, fontWeight: 800, padding: '4px 10px', borderRadius: 20, letterSpacing: '.04em' }}>
-                      ⭐ Featured Work
+                      â­ Featured Work
                     </div>
                   )}
 
@@ -1329,15 +1326,15 @@ export default function ShopPage() {
                       onMouseMove={e => handleBADrag(featuredImg.id, e)}
                       onTouchMove={e => handleBADrag(featuredImg.id, e)}
                     >
-                      {/* AFTER image — full width behind */}
+                      {/* AFTER image â€” full width behind */}
                       <img src={featuredImg.url} alt="After" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                      {/* BEFORE image — clipped by slider position */}
+                      {/* BEFORE image â€” clipped by slider position */}
                       <div style={{ position: 'absolute', inset: 0, width: `${beforeAfterPos[featuredImg.id] ?? 50}%`, overflow: 'hidden' }}>
                         <img src={featuredImg.beforeUrl} alt="Before" style={{ position: 'absolute', inset: 0, width: `${10000 / (beforeAfterPos[featuredImg.id] ?? 50)}%`, height: '100%', objectFit: 'cover', display: 'block' }} />
                       </div>
                       {/* Divider line */}
                       <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${beforeAfterPos[featuredImg.id] ?? 50}%`, width: 3, background: '#fff', boxShadow: '0 0 8px rgba(0,0,0,.5)', transform: 'translateX(-50%)', zIndex: 5 }}>
-                        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 36, height: 36, borderRadius: '50%', background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, color: brand, userSelect: 'none' }}>⟺</div>
+                        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 36, height: 36, borderRadius: '50%', background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, color: brand, userSelect: 'none' }}>âŸº</div>
                       </div>
                       {/* Before / After labels */}
                       <div style={{ position: 'absolute', bottom: 12, left: 12, background: 'rgba(0,0,0,.5)', color: '#fff', fontSize: 10, fontWeight: 800, padding: '3px 8px', borderRadius: 6, letterSpacing: '.06em' }}>BEFORE</div>
@@ -1355,17 +1352,17 @@ export default function ShopPage() {
                       {featuredImg.caption && <div style={{ fontWeight: 700, fontSize: 14, color: '#1a1a1f', marginBottom: 2 }}>{featuredImg.caption}</div>}
                       {featuredImg.serviceName && (
                         <div style={{ fontSize: 12, color: brand, fontWeight: 700 }}>
-                          💅 {featuredImg.serviceName}
+                          ðŸ’… {featuredImg.serviceName}
                         </div>
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexShrink: 0, alignItems: 'center' }}>
                       <button onClick={() => toggleHeart(featuredImg.id)}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, lineHeight: 1, padding: 4, transition: 'transform .15s', transform: galleryHearts[featuredImg.id] ? 'scale(1.25)' : 'scale(1)' }}>
-                        {galleryHearts[featuredImg.id] ? '❤️' : '🤍'}
+                        {galleryHearts[featuredImg.id] ? 'â¤ï¸' : 'ðŸ¤'}
                       </button>
                       {featuredImg.serviceName && waPhone && (
-                        <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! I saw this look on your gallery and I'd love to get it done 😍\n\nService: ${featuredImg.serviceName}${featuredImg.caption ? `\nLook: ${featuredImg.caption}` : ''}\n\nIs this available to book?`)}`}
+                        <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! I saw this look on your gallery and I'd love to get it done ðŸ˜\n\nService: ${featuredImg.serviceName}${featuredImg.caption ? `\nLook: ${featuredImg.caption}` : ''}\n\nIs this available to book?`)}`}
                           target="_blank" rel="noopener noreferrer"
                           style={{ padding: '7px 14px', borderRadius: 10, background: '#25D366', color: '#fff', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>
                           Request This Look
@@ -1374,7 +1371,7 @@ export default function ShopPage() {
                       {!featuredImg.serviceName && canBook && (
                         <a href={bookingUrl}
                           style={{ padding: '7px 14px', borderRadius: 10, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 700, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-                          Book Now →
+                          Book Now â†’
                         </a>
                       )}
                     </div>
@@ -1382,7 +1379,7 @@ export default function ShopPage() {
                 </div>
               )}
 
-              {/* ── Masonry 2-column grid for remaining photos ── */}
+              {/* â”€â”€ Masonry 2-column grid for remaining photos â”€â”€ */}
               {gridImages.length > 0 && (
                 <div style={{ columns: 2, columnGap: 10 }}>
                   {gridImages.map((img) => (
@@ -1401,7 +1398,7 @@ export default function ShopPage() {
                             <img src={img.beforeUrl} alt="Before" style={{ position: 'absolute', inset: 0, width: `${10000 / (beforeAfterPos[img.id] ?? 50)}%`, height: '100%', objectFit: 'cover' }} />
                           </div>
                           <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${beforeAfterPos[img.id] ?? 50}%`, width: 2, background: '#fff', transform: 'translateX(-50%)', zIndex: 5 }}>
-                            <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 26, height: 26, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, color: brand, boxShadow: '0 1px 6px rgba(0,0,0,.3)' }}>⟺</div>
+                            <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 26, height: 26, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, color: brand, boxShadow: '0 1px 6px rgba(0,0,0,.3)' }}>âŸº</div>
                           </div>
                           <div style={{ position: 'absolute', bottom: 6, left: 6, background: 'rgba(0,0,0,.5)', color: '#fff', fontSize: 9, fontWeight: 800, padding: '2px 6px', borderRadius: 4 }}>B</div>
                           <div style={{ position: 'absolute', bottom: 6, right: 6, background: `${brand}cc`, color: '#fff', fontSize: 9, fontWeight: 800, padding: '2px 6px', borderRadius: 4 }}>A</div>
@@ -1432,16 +1429,16 @@ export default function ShopPage() {
                       <div style={{ background: '#fff', padding: '6px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                         <div style={{ minWidth: 0, flex: 1 }}>
                           {img.serviceName && (
-                            <div style={{ fontSize: 10, color: brand, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>💅 {img.serviceName}</div>
+                            <div style={{ fontSize: 10, color: brand, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>ðŸ’… {img.serviceName}</div>
                           )}
                         </div>
                         <div style={{ display: 'flex', gap: 4, alignItems: 'center', flexShrink: 0 }}>
                           <button onClick={() => toggleHeart(img.id)}
                             style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: 2, transition: 'transform .15s', transform: galleryHearts[img.id] ? 'scale(1.2)' : 'scale(1)' }}>
-                            {galleryHearts[img.id] ? '❤️' : '🤍'}
+                            {galleryHearts[img.id] ? 'â¤ï¸' : 'ðŸ¤'}
                           </button>
                           {img.serviceName && waPhone ? (
-                            <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! I love this look from your gallery 😍\n\nService: ${img.serviceName}${img.caption ? `\nLook: ${img.caption}` : ''}\n\nCan I book this?`)}`}
+                            <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! I love this look from your gallery ðŸ˜\n\nService: ${img.serviceName}${img.caption ? `\nLook: ${img.caption}` : ''}\n\nCan I book this?`)}`}
                               target="_blank" rel="noopener noreferrer"
                               style={{ fontSize: 10, padding: '4px 8px', borderRadius: 8, background: '#25D366', color: '#fff', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
                               Request
@@ -1461,28 +1458,28 @@ export default function ShopPage() {
 
               {filteredGallery.length === 0 && (
                 <div style={{ textAlign: 'center', padding: '48px 20px', background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA' }}>
-                  <div style={{ fontSize: 40, marginBottom: 10 }}>🖼️</div>
+                  <div style={{ fontSize: 40, marginBottom: 10 }}>ðŸ–¼ï¸</div>
                   <p style={{ color: '#52635E', margin: 0 }}>No photos in this category yet.</p>
                 </div>
               )}
 
-              {/* ── Book CTA at the bottom ── */}
+              {/* â”€â”€ Book CTA at the bottom â”€â”€ */}
               <div style={{ background: `linear-gradient(135deg,${brand}11,${brand}22)`, border: `1px solid ${brand}33`, borderRadius: 16, padding: '18px', display: 'flex', gap: 14, alignItems: 'center', marginTop: 10 }}>
-                <span style={{ fontSize: 32, flexShrink: 0 }}>📅</span>
+                <span style={{ fontSize: 32, flexShrink: 0 }}>ðŸ“…</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 15, fontWeight: 800, color: '#10201C', marginBottom: 3, fontFamily: 'Playfair Display,serif' }}>Like what you see?</div>
-                  <div style={{ fontSize: 12, color: '#52635E' }}>Book your appointment with {shop.name} today — takes under 60 seconds.</div>
+                  <div style={{ fontSize: 12, color: '#52635E' }}>Book your appointment with {shop.name} today â€” takes under 60 seconds.</div>
                 </div>
                 <a href={bookingUrl}
                   style={{ padding: '10px 18px', borderRadius: 12, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 800, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: `0 3px 12px ${brand}44`, flexShrink: 0 }}>
-                  Book →
+                  Book â†’
                 </a>
               </div>
             </div>
           )
         })()}
 
-        {/* ── HOURS TAB ── */}
+        {/* â”€â”€ HOURS TAB â”€â”€ */}
         {tab === 'hours' && hasHours && (
           <div className="fade-up">
             <div style={{ background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA', padding: '20px', marginBottom: 16 }}>
@@ -1505,10 +1502,10 @@ export default function ShopPage() {
                   return (
                     <div key={day} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: idx < DAYS.length - 1 ? '1px solid #FAFAF8' : 'none', background: isToday ? `${brand}08` : 'transparent', margin: isToday ? '0 -4px' : 0, padding: isToday ? '11px 4px' : '11px 0', borderRadius: isToday ? 8 : 0 }}>
                       <span style={{ fontSize: 14, fontWeight: isToday ? 800 : 500, color: isToday ? brand : '#10201C' }}>
-                        {day}{isToday ? ' · Today' : ''}
+                        {day}{isToday ? ' Â· Today' : ''}
                       </span>
                       <span style={{ fontSize: 14, fontWeight: 600, color: hrs.closed ? '#52635E' : isToday ? brand : '#10201C' }}>
-                        {hrs.closed ? '🔴 Closed' : `${hrs.open} – ${hrs.close}`}
+                        {hrs.closed ? 'ðŸ”´ Closed' : `${hrs.open} â€“ ${hrs.close}`}
                       </span>
                     </div>
                   )
@@ -1518,14 +1515,14 @@ export default function ShopPage() {
 
             {/* Book reminder */}
             <div style={{ background: `linear-gradient(135deg,${brand}11,${brand}22)`, border: `1px solid ${brand}33`, borderRadius: 14, padding: '16px 18px', display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span style={{ fontSize: 28, flexShrink: 0 }}>📅</span>
+              <span style={{ fontSize: 28, flexShrink: 0 }}>ðŸ“…</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#10201C', marginBottom: 4 }}>Book your appointment online</div>
-                <div style={{ fontSize: 12, color: '#52635E' }}>Skip the call — pick your time and confirm in under 60 seconds.</div>
+                <div style={{ fontSize: 12, color: '#52635E' }}>Skip the call â€” pick your time and confirm in under 60 seconds.</div>
               </div>
               <a href={bookingUrl}
                 style={{ padding: '9px 16px', borderRadius: 10, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 700, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: `0 2px 8px ${brand}33`, flexShrink: 0 }}>
-                Book →
+                Book â†’
               </a>
             </div>
           </div>
@@ -1533,7 +1530,7 @@ export default function ShopPage() {
 
       </div>
 
-      {/* ══ FOOTER ════════════════════════════════════════════════════════ */}
+      {/* â•â• FOOTER â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div style={{ maxWidth: 640, margin: '32px auto 0', padding: '0 16px' }}>
         <div style={{ background: '#fff', borderRadius: 16, border: '1.5px solid #D5DEDA', padding: '20px', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -1553,22 +1550,22 @@ export default function ShopPage() {
             </button>
             <button onClick={shareStoryCard} disabled={sharing}
               style={{ padding: '9px 18px', borderRadius: 10, border: '1.5px solid #D5DEDA', background: sharing ? '#E4EEEA' : '#fff', color: '#10201C', fontWeight: 700, fontSize: 13, cursor: sharing ? 'wait' : 'pointer', fontFamily: 'Nunito,sans-serif', opacity: sharing ? .7 : 1 }}>
-              {sharing ? '⏳ Generating…' : <><Ico n="share" s={15} c={brand} /> Share as Story</>}
+              {sharing ? 'â³ Generatingâ€¦' : <><Ico n="share" s={15} c={brand} /> Share as Story</>}
             </button>
             {services.length > 0 && (
               <button onClick={downloadPriceList} disabled={downloadingPriceList}
                 style={{ padding: '9px 18px', borderRadius: 10, border: '1.5px solid #D5DEDA', background: downloadingPriceList ? '#E4EEEA' : '#fff', color: '#10201C', fontWeight: 700, fontSize: 13, cursor: downloadingPriceList ? 'wait' : 'pointer', fontFamily: 'Nunito,sans-serif', opacity: downloadingPriceList ? .7 : 1 }}>
-                {downloadingPriceList ? '⏳ Generating…' : <><Ico n="tag" s={15} c={brand} /> Price List</>}
+                {downloadingPriceList ? 'â³ Generatingâ€¦' : <><Ico n="tag" s={15} c={brand} /> Price List</>}
               </button>
             )}
           </div>
           <p style={{ fontSize: 11, color: '#D5DEDA', margin: 0 }}>
-            Powered by <strong style={{ color: brand }}>SalesTrack</strong> · Run your business from your phone
+            Powered by <strong style={{ color: brand }}>SalesTrack</strong> Â· Run your business from your phone
           </p>
         </div>
       </div>
 
-      {/* ── Off-screen story card (1080×1920 ratio, rendered by html2canvas) ── */}
+      {/* â”€â”€ Off-screen story card (1080Ã—1920 ratio, rendered by html2canvas) â”€â”€ */}
       <div ref={storyCardRef} style={{
         display: 'none', position: 'fixed', left: -9999, top: 0, zIndex: -1,
         width: 360, height: 640, flexDirection: 'column', overflow: 'hidden',
@@ -1582,17 +1579,17 @@ export default function ShopPage() {
           {/* Tagline */}
           <div style={{ position: 'absolute', bottom: 14, right: 14, textAlign: 'right' }}>
             {shop.tagline && <div style={{ fontSize: 11, fontStyle: 'italic', color: 'rgba(255,255,255,.9)', fontFamily: 'Playfair Display,serif', textShadow: '0 1px 4px rgba(0,0,0,.6)', maxWidth: 160 }}>"{shop.tagline}"</div>}
-            {Number(shop.founded_year) > 0 && <div style={{ fontSize: 10, fontWeight: 800, color: '#fff', marginTop: 3 }}>🏆 Est. {shop.founded_year}</div>}
+            {Number(shop.founded_year) > 0 && <div style={{ fontSize: 10, fontWeight: 800, color: '#fff', marginTop: 3 }}>ðŸ† Est. {shop.founded_year}</div>}
           </div>
         </div>
         {/* Body */}
         <div style={{ flex: 1, padding: '36px 20px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontFamily: 'Playfair Display,serif', fontSize: 22, fontWeight: 700, color: '#1a1a1f', lineHeight: 1.2 }}>{shop.name}</div>
-          {shop.address && <div style={{ fontSize: 11, color: '#52635E' }}>📍 {shop.address}</div>}
+          {shop.address && <div style={{ fontSize: 11, color: '#52635E' }}>ðŸ“ {shop.address}</div>}
           {/* Stats row */}
           <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-            {services.length > 0 && <div style={{ background: `${brand}18`, borderRadius: 8, padding: '6px 10px', fontSize: 11, fontWeight: 700, color: brand }}>💅 {services.length} Services</div>}
-            {openStatus && <div style={{ background: openStatus.open ? '#f0fdf4' : '#fef3c7', borderRadius: 8, padding: '6px 10px', fontSize: 11, fontWeight: 700, color: openStatus.open ? '#059669' : '#92400e' }}>{openStatus.open ? '🟢 Open now' : '🔴 Closed'}</div>}
+            {services.length > 0 && <div style={{ background: `${brand}18`, borderRadius: 8, padding: '6px 10px', fontSize: 11, fontWeight: 700, color: brand }}>ðŸ’… {services.length} Services</div>}
+            {openStatus && <div style={{ background: openStatus.open ? '#f0fdf4' : '#fef3c7', borderRadius: 8, padding: '6px 10px', fontSize: 11, fontWeight: 700, color: openStatus.open ? '#059669' : '#92400e' }}>{openStatus.open ? 'ðŸŸ¢ Open now' : 'ðŸ”´ Closed'}</div>}
           </div>
           {/* Top services */}
           {services.slice(0, 3).map(svc => (
@@ -1607,13 +1604,13 @@ export default function ShopPage() {
               <div style={{ fontSize: 11, color: 'rgba(255,255,255,.8)' }}>Book online</div>
               <div style={{ fontSize: 10, color: 'rgba(255,255,255,.65)', marginTop: 1 }}>{bookingUrl.replace('https://', '')}</div>
             </div>
-            <div style={{ fontSize: 22 }}>📅</div>
+            <div style={{ fontSize: 22 }}>ðŸ“…</div>
           </div>
           <div style={{ textAlign: 'center', fontSize: 9, color: '#D5DEDA', marginTop: 2 }}>Powered by SalesTrack</div>
         </div>
       </div>
 
-      {/* ── Off-screen price list (auto-height, rendered by html2canvas) ── */}
+      {/* â”€â”€ Off-screen price list (auto-height, rendered by html2canvas) â”€â”€ */}
       <div ref={priceListRef} style={{
         display: 'none', position: 'fixed', left: -9999, top: 0, zIndex: -1,
         width: 400, flexDirection: 'column',
@@ -1622,7 +1619,7 @@ export default function ShopPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20, paddingBottom: 20, borderBottom: `3px solid ${brand}` }}>
           {logoUrl
             ? <img src={logoUrl} crossOrigin="anonymous" alt="" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', border: `2px solid ${brand}` }} />
-            : <div style={{ width: 56, height: 56, borderRadius: '50%', background: brand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, color: '#fff' }}>🏪</div>
+            : <div style={{ width: 56, height: 56, borderRadius: '50%', background: brand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, color: '#fff' }}>ðŸª</div>
           }
           <div>
             <div style={{ fontFamily: 'Playfair Display,serif', fontSize: 22, fontWeight: 700, color: '#1a1a1f' }}>{shop.name}</div>
@@ -1635,7 +1632,7 @@ export default function ShopPage() {
             <div key={svc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #D5DEDA' }}>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14, color: '#1a1a1f' }}>{svc.name}</div>
-                <div style={{ fontSize: 11, color: '#52635E', marginTop: 2 }}>⏱ {svc.duration_minutes} min</div>
+                <div style={{ fontSize: 11, color: '#52635E', marginTop: 2 }}>â± {svc.duration_minutes} min</div>
               </div>
               <div style={{ fontWeight: 800, fontSize: 15, color: brand, fontFamily: 'Playfair Display,serif', whiteSpace: 'nowrap' }}>{fmtPrice(svc.price_kes, shop.currency)}</div>
             </div>
@@ -1649,25 +1646,25 @@ export default function ShopPage() {
         <div style={{ textAlign: 'center', fontSize: 10, color: '#D5DEDA', marginTop: 14 }}>Powered by SalesTrack</div>
       </div>
 
-      {/* ══ STICKY BOTTOM BAR (mobile) ════════════════════════════════════ */}
+      {/* â•â• STICKY BOTTOM BAR (mobile) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, display: (canBook || cart.length > 0) ? 'block' : 'none', background: '#fff', borderTop: '1px solid #D5DEDA', padding: '10px 16px', zIndex: 200, paddingBottom: 'calc(10px + env(safe-area-inset-bottom,0px))' }}>
         <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', gap: 8 }}>
           {cart.length > 0 ? (
             <button onClick={() => setCartOpen(true)}
               style={{ flex: 1, padding: '13px', borderRadius: 14, border: 'none', background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: `0 4px 16px ${brand}44` }}>
               <span><Ico n="cart" s={16} c="#fff" /> {cartCount} item{cartCount !== 1 ? 's' : ''}</span>
-              <span>{fmtPrice(cartTotal, shop.currency)} · View cart →</span>
+              <span>{fmtPrice(cartTotal, shop.currency)} Â· View cart â†’</span>
             </button>
           ) : (
             <a href={bookingUrl}
               style={{ flex: 1, padding: '13px', borderRadius: 14, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 800, fontSize: 15, textDecoration: 'none', textAlign: 'center', boxShadow: `0 4px 16px ${brand}44` }}>
-              📅 Book an Appointment
+              ðŸ“… Book an Appointment
             </a>
           )}
         </div>
       </div>
 
-      {/* ══ ITEM DETAIL VIEW ══════════════════════════════════════════════ */}
+      {/* â•â• ITEM DETAIL VIEW â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {(detailService || detailProduct) && (
         <div onClick={e => e.target === e.currentTarget && closeDetail()}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.48)', zIndex: 500, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -1685,12 +1682,12 @@ export default function ShopPage() {
                 <span style={{ color: brand, fontWeight: 700 }}>{detailService ? detailService.name : detailProduct.name}</span>
               </div>
               <button onClick={closeDetail}
-                style={{ background: '#E4EEEA', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>✕</button>
+                style={{ background: '#E4EEEA', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, flexShrink: 0 }}>âœ•</button>
             </div>
 
             <div style={{ overflowY: 'auto', flex: 1 }}>
 
-              {/* ── SERVICE DETAIL ── */}
+              {/* â”€â”€ SERVICE DETAIL â”€â”€ */}
               {detailService && (
                 <div style={{ padding: '20px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
@@ -1710,7 +1707,7 @@ export default function ShopPage() {
                   <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
                     <div style={{ flex: 1, background: '#FAFAF8', borderRadius: 12, padding: '12px', textAlign: 'center' }}>
                       <div style={{ fontSize: 11, color: '#52635E', fontWeight: 700 }}>DURATION</div>
-                      <div style={{ fontSize: 16, fontWeight: 800, color: '#1a1a1f', marginTop: 2 }}>⏱ {detailService.duration_minutes} min</div>
+                      <div style={{ fontSize: 16, fontWeight: 800, color: '#1a1a1f', marginTop: 2 }}>â± {detailService.duration_minutes} min</div>
                     </div>
                     <div style={{ flex: 1, background: '#FAFAF8', borderRadius: 12, padding: '12px', textAlign: 'center' }}>
                       <div style={{ fontSize: 11, color: '#52635E', fontWeight: 700 }}>PRICE</div>
@@ -1720,7 +1717,7 @@ export default function ShopPage() {
 
                   <a href={`${bookingUrl}?service=${encodeURIComponent(detailService.name)}`}
                     style={{ display: 'block', width: '100%', padding: '14px', borderRadius: 14, background: `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 800, fontSize: 15, textDecoration: 'none', textAlign: 'center', boxSizing: 'border-box', boxShadow: `0 4px 16px ${brand}44` }}>
-                    📅 Book This Service
+                    ðŸ“… Book This Service
                   </a>
 
                   {relatedServices.length > 0 && (
@@ -1743,7 +1740,7 @@ export default function ShopPage() {
                 </div>
               )}
 
-              {/* ── PRODUCT DETAIL ── */}
+              {/* â”€â”€ PRODUCT DETAIL â”€â”€ */}
               {detailProduct && (() => {
                 const imgUrl = detailProduct.images?.length
                   ? `${PB_URL}/api/files/${detailProduct.collectionId}/${detailProduct.id}/${detailProduct.images[0]}?thumb=800x800`
@@ -1775,7 +1772,7 @@ export default function ShopPage() {
                       {!outOfStock && (
                         <button onClick={() => addToCart(detailProduct)}
                           style={{ width: '100%', padding: '14px', borderRadius: 14, border: 'none', background: inCart ? '#f0fdf4' : `linear-gradient(135deg,${brand},${brand}cc)`, color: inCart ? '#059669' : '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', boxShadow: inCart ? 'none' : `0 4px 16px ${brand}44` }}>
-                          {inCart ? `✓ In cart (${inCart.qty})` : '🛒 Add to Cart'}
+                          {inCart ? `âœ“ In cart (${inCart.qty})` : 'ðŸ›’ Add to Cart'}
                         </button>
                       )}
 
@@ -1791,7 +1788,7 @@ export default function ShopPage() {
                                 <div key={rp.id} onClick={() => openDetail('product', rp)}
                                   style={{ background: '#FAFAF8', borderRadius: 12, overflow: 'hidden', cursor: 'pointer' }}>
                                   <div style={{ height: 80, background: rImg ? `url(${rImg}) center/cover no-repeat` : `linear-gradient(135deg,${brand}18,${brand}33)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>
-                                    {!rImg && '🛍️'}
+                                    {!rImg && 'ðŸ›ï¸'}
                                   </div>
                                   <div style={{ padding: '8px 10px' }}>
                                     <div style={{ fontWeight: 700, fontSize: 12, color: '#1a1a1f', lineHeight: 1.3 }}>{rp.name}</div>
@@ -1813,7 +1810,7 @@ export default function ShopPage() {
         </div>
       )}
 
-      {/* ══ CART DRAWER ═══════════════════════════════════════════════════ */}
+      {/* â•â• CART DRAWER â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {cartOpen && (
         <div onClick={e => e.target === e.currentTarget && setCartOpen(false)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.48)', zIndex: 500, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -1823,7 +1820,7 @@ export default function ShopPage() {
             <div style={{ padding: '16px 20px', borderBottom: '1px solid #D5DEDA', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
               <div style={{ fontFamily: 'Playfair Display,serif', fontSize: 18, fontWeight: 700, color: '#10201C' }}><Ico n="cart" s={18} c={brand} /> Your Cart</div>
               <button aria-label="Close cart" onClick={() => setCartOpen(false)}
-                style={{ background: '#E4EEEA', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>✕</button>
+                style={{ background: '#E4EEEA', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>âœ•</button>
             </div>
 
             {/* Cart items */}
@@ -1840,12 +1837,12 @@ export default function ShopPage() {
                     <div style={{ fontSize: 12, color: brand, fontWeight: 700 }}>{fmtPrice(item.price_kes, shop.currency)} each</div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                    <button aria-label="Decrease quantity" onClick={() => updateQty(item.id, -1)} style={{ width: 28, height: 28, borderRadius: '50%', border: '1.5px solid #D5DEDA', background: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>−</button>
+                    <button aria-label="Decrease quantity" onClick={() => updateQty(item.id, -1)} style={{ width: 28, height: 28, borderRadius: '50%', border: '1.5px solid #D5DEDA', background: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>âˆ’</button>
                     <span style={{ fontWeight: 700, minWidth: 20, textAlign: 'center' }}>{item.qty}</span>
                     <button aria-label="Increase quantity" onClick={() => updateQty(item.id, +1)} style={{ width: 28, height: 28, borderRadius: '50%', border: 'none', background: brand, color: '#fff', cursor: 'pointer', fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>+</button>
                   </div>
                   <div style={{ fontWeight: 800, fontSize: 14, color: '#1a1a1f', minWidth: 70, textAlign: 'right' }}>{fmtPrice(item.price_kes * item.qty, shop.currency)}</div>
-                  <button aria-label="Remove item" onClick={() => removeFromCart(item.id)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, width: 26, height: 26, cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc2626', flexShrink: 0 }}>✕</button>
+                  <button aria-label="Remove item" onClick={() => removeFromCart(item.id)} style={{ background: '#fee2e2', border: 'none', borderRadius: 6, width: 26, height: 26, cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc2626', flexShrink: 0 }}>âœ•</button>
                 </div>
               ))}
             </div>
@@ -1872,26 +1869,26 @@ export default function ShopPage() {
         </div>
       )}
 
-     {/* ══ LEAVE A REVIEW MODAL ══════════════════════════════════════════ */}
+     {/* â•â• LEAVE A REVIEW MODAL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {reviewModalOpen && (
         <div onClick={e => e.target === e.currentTarget && !savingReview && setReviewModalOpen(false)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.48)', zIndex: 700, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div className="slide-up" style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 640, maxHeight: '90vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '16px 20px', borderBottom: '1px solid #D5DEDA', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-              <div style={{ fontFamily: 'Playfair Display,serif', fontSize: 18, fontWeight: 700, color: '#10201C' }}>✍️ Write a Review</div>
+              <div style={{ fontFamily: 'Playfair Display,serif', fontSize: 18, fontWeight: 700, color: '#10201C' }}>âœï¸ Write a Review</div>
               <button aria-label="Close review form" onClick={() => !savingReview && setReviewModalOpen(false)}
-                style={{ background: '#E4EEEA', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>✕</button>
+                style={{ background: '#E4EEEA', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>âœ•</button>
             </div>
             <div style={{ overflowY: 'auto', flex: 1, padding: '20px', paddingBottom: 'calc(20px + env(safe-area-inset-bottom,0px))' }}>
               {reviewSubmitted ? (
                 <div style={{ textAlign: 'center', padding: '32px 0' }}>
-                  <div style={{ fontSize: 48, marginBottom: 12 }}>🎉</div>
+                  <div style={{ fontSize: 48, marginBottom: 12 }}>ðŸŽ‰</div>
                   <div style={{ fontWeight: 700, fontSize: 16, color: '#1a1a1f', marginBottom: 6 }}>Thank you!</div>
                   <p style={{ fontSize: 13, color: '#52635E', margin: '0 0 16px' }}>Your review has been sent to {shop.name} for approval.</p>
                   {reviewNudgeUrl && (
                     <a href={reviewNudgeUrl} target="_blank" rel="noopener noreferrer"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 18px', borderRadius: 12, background: '#25D366', color: '#fff', fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>
-                      💬 Didn't open? Notify {shop.name} on WhatsApp
+                      ðŸ’¬ Didn't open? Notify {shop.name} on WhatsApp
                     </a>
                   )}
                 </div>
@@ -1910,7 +1907,7 @@ export default function ShopPage() {
                           onClick={() => setReviewForm(f => ({ ...f, rating: n }))}
                           onMouseEnter={() => setHoverRating(n)}
                           onMouseLeave={() => setHoverRating(0)}
-                          style={{ fontSize: 30, background: 'none', border: 'none', cursor: 'pointer', padding: 2, transition: 'transform .12s, color .12s', transform: n === (hoverRating || reviewForm.rating) ? 'scale(1.15)' : 'scale(1)', color: n <= (hoverRating || reviewForm.rating) ? '#d97706' : '#D5DEDA' }}>★</button>
+                          style={{ fontSize: 30, background: 'none', border: 'none', cursor: 'pointer', padding: 2, transition: 'transform .12s, color .12s', transform: n === (hoverRating || reviewForm.rating) ? 'scale(1.15)' : 'scale(1)', color: n <= (hoverRating || reviewForm.rating) ? '#d97706' : '#D5DEDA' }}>â˜…</button>
                       ))}
                     </div>
                     <div style={{ fontSize: 12, fontWeight: 700, color: '#d97706', marginTop: 6, minHeight: 16 }}>
@@ -1919,12 +1916,12 @@ export default function ShopPage() {
                   </div>                  <div>
                     <label style={{ fontSize: 12, fontWeight: 700, color: '#52635E', display: 'block', marginBottom: 6 }}>Your Review</label>
                     <textarea required rows={4} value={reviewForm.review_text} onChange={e => setReviewForm(f => ({ ...f, review_text: e.target.value }))}
-                      placeholder="Tell others about your experience…"
+                      placeholder="Tell others about your experienceâ€¦"
                       style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1.5px solid #D5DEDA', fontSize: 14, fontFamily: 'Nunito,sans-serif', boxSizing: 'border-box', outline: 'none', resize: 'vertical' }} />
                   </div>
                   <button type="submit" disabled={savingReview}
                     style={{ width: '100%', padding: '14px', borderRadius: 14, border: 'none', background: savingReview ? '#D5DEDA' : `linear-gradient(135deg,${brand},${brand}cc)`, color: '#fff', fontWeight: 800, fontSize: 15, cursor: savingReview ? 'wait' : 'pointer' }}>
-                    {savingReview ? 'Submitting…' : 'Submit Review'}
+                    {savingReview ? 'Submittingâ€¦' : 'Submit Review'}
                   </button>
                 </form>
               )}
@@ -1933,12 +1930,12 @@ export default function ShopPage() {
         </div>
       )}
 
-      {/* ══ GALLERY LIGHTBOX (full detail modal) ═════════════════════════ */}
+      {/* â•â• GALLERY LIGHTBOX (full detail modal) â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {galleryModal && (
         <div onClick={e => e.target === e.currentTarget && setGalleryModal(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.92)', zIndex: 620, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px 16px' }}>
           <button aria-label="Close photo" onClick={() => setGalleryModal(null)}
-            style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,.15)', border: 'none', borderRadius: '50%', width: 36, height: 36, color: '#fff', cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}>✕</button>
+            style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,.15)', border: 'none', borderRadius: '50%', width: 36, height: 36, color: '#fff', cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}>âœ•</button>
 
           <img src={galleryModal.url} alt={galleryModal.caption || 'Gallery'}
             className="scale-in"
@@ -1950,14 +1947,14 @@ export default function ShopPage() {
               <div style={{ fontWeight: 700, fontSize: 15, color: '#fff', marginBottom: galleryModal.serviceName ? 6 : 0 }}>{galleryModal.caption}</div>
             )}
             {galleryModal.serviceName && (
-              <div style={{ fontSize: 13, color: `${brand}dd`, fontWeight: 700, marginBottom: 12 }}>💅 {galleryModal.serviceName}</div>
+              <div style={{ fontSize: 13, color: `${brand}dd`, fontWeight: 700, marginBottom: 12 }}>ðŸ’… {galleryModal.serviceName}</div>
             )}
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {galleryModal.serviceName && waPhone ? (
-                <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! I love this look from your gallery 😍\n\nService: ${galleryModal.serviceName}${galleryModal.caption ? `\nLook: ${galleryModal.caption}` : ''}\n\nCan I book this?`)}`}
+                <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(`Hi ${shop.name}! I love this look from your gallery ðŸ˜\n\nService: ${galleryModal.serviceName}${galleryModal.caption ? `\nLook: ${galleryModal.caption}` : ''}\n\nCan I book this?`)}`}
                   target="_blank" rel="noopener noreferrer"
                   style={{ flex: 1, padding: '11px', borderRadius: 12, background: '#25D366', color: '#fff', fontWeight: 800, fontSize: 14, textDecoration: 'none', textAlign: 'center' }}>
-                  💬 Request This Look
+                  ðŸ’¬ Request This Look
                 </a>
               ) : null}
               {canBook && (<a href={bookingUrl}
@@ -1969,14 +1966,14 @@ export default function ShopPage() {
         </div>
       )}
 
-      {/* ══ IMAGE LIGHTBOX ════════════════════════════════════════════════ */}
+      {/* â•â• IMAGE LIGHTBOX â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {imgModal && (
         <div onClick={() => setImgModal(null)}
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.88)', zIndex: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, cursor: 'zoom-out' }}>
           <img src={imgModal} alt="Product" className="scale-in"
             style={{ maxWidth: '100%', maxHeight: '90vh', borderRadius: 12, objectFit: 'contain' }} />
           <button aria-label="Close photo" onClick={() => setImgModal(null)}
-            style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,.18)', border: 'none', borderRadius: '50%', width: 36, height: 36, color: '#fff', cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✕</button>
+            style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(255,255,255,.18)', border: 'none', borderRadius: '50%', width: 36, height: 36, color: '#fff', cursor: 'pointer', fontSize: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>âœ•</button>
         </div>
       )}
 

@@ -39,26 +39,120 @@ function LandingRedirect() {
 }
 
 function RoleBasedRedirect() {
-  const { role, loading } = useAuth()
-  if (loading || role === null) return (
+  const { role, loading, needsShop } = useAuth()
+
+  if (loading) return (
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:'100vh' }}>
       <div className="spinner" />
     </div>
   )
+
+  // A confirmed account without a shop needs to reach
+  // the dashboard where the existing shop setup wizard lives.
+  if (needsShop) {
+    return <Navigate to="/app/dashboard" replace />
+  }
+
+  if (role === null) return (
+    <div style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:'100vh' }}>
+      <div className="spinner" />
+    </div>
+  )
+
   return <Navigate to={role === 'cashier' ? '/app/pos' : '/app/dashboard'} replace />
 }
 
 function Protected({ children }) {
-  const { admin, loading } = useAuth()
+  const { admin, loading, shopLoadError, loadShop } = useAuth()
+
   if (loading) return (
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:'100vh', background:'#fdf5f7' }}>
       <div style={{ textAlign:'center' }}>
         <div className="spinner" style={{ margin:'0 auto 16px' }} />
         <p style={{ fontFamily:'Playfair Display,serif', color:'#8b2550', fontSize:20 }}>SalesTrack</p>
+        <p style={{ color:'#777', fontSize:13 }}>Verifying your shop...</p>
       </div>
     </div>
   )
-  return admin ? children : <Navigate to="/login" replace />
+
+  if (!admin) return <Navigate to="/login" replace />
+
+  if (shopLoadError) return (
+    <div style={{
+      minHeight:'100vh',
+      display:'flex',
+      alignItems:'center',
+      justifyContent:'center',
+      padding:24,
+      background:'#fdf5f7',
+      fontFamily:'Arial,sans-serif',
+    }}>
+      <div style={{
+        width:'100%',
+        maxWidth:440,
+        padding:32,
+        borderRadius:16,
+        background:'#fff',
+        boxShadow:'0 8px 32px rgba(0,0,0,0.08)',
+        textAlign:'center',
+      }}>
+        <div style={{ fontSize:36, marginBottom:12 }}>⚠️</div>
+
+        <h2 style={{
+          margin:'0 0 12px',
+          color:'#8b2550',
+          fontFamily:'Playfair Display,serif',
+          fontSize:24,
+        }}>
+          Unable to verify your shop
+        </h2>
+
+        <p style={{
+          color:'#666',
+          fontSize:14,
+          lineHeight:1.6,
+          margin:'0 0 12px',
+        }}>
+          We could not confirm your shop details. Your business data has not
+          been changed. Please check your internet connection and try again.
+        </p>
+
+        <p style={{
+          color:'#999',
+          fontSize:12,
+          lineHeight:1.5,
+          margin:'0 0 22px',
+          overflowWrap:'anywhere',
+        }}>
+          {shopLoadError}
+        </p>
+
+        <button
+          type="button"
+          onClick={() => loadShop(admin.id)}
+          style={{
+            width:'100%',
+            border:0,
+            borderRadius:9,
+            padding:'13px 20px',
+            background:'#8b2550',
+            color:'#fff',
+            fontSize:15,
+            fontWeight:600,
+            cursor:'pointer',
+          }}
+        >
+          Retry verification
+        </button>
+
+        <p style={{ color:'#aaa', fontSize:11, margin:'16px 0 0' }}>
+          If the problem continues, contact SalesTrack support.
+        </p>
+      </div>
+    </div>
+  )
+
+  return children
 }
 
 function AppRoutes() {

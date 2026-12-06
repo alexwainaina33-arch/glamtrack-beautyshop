@@ -1,4 +1,4 @@
-// api/shops/public.js - public, read-only. Returns ONLY the fields the public pages need.
+﻿// api/shops/public.js - public, read-only. Returns ONLY the fields the public pages need.
 const PB_URL = process.env.PB_URL || 'https://fieldtrack-kenya.fly.dev'
 
 const SHOP_FIELDS = ['id', 'collectionId', 'collectionName', 'name', 'slug', 'logo', 'cover_image', 'tagline', 'about_text', 'address', 'phone', 'email', 'website', 'instagram', 'business_type', 'business_hours', 'brand_color', 'currency', 'founded_year', 'public_on_google']
@@ -7,6 +7,7 @@ const RECEIPT_FIELDS = ['id', 'collectionId', 'collectionName', 'name', 'logo', 
 const PRODUCT_FIELDS = ['id', 'collectionId', 'collectionName', 'shop_id', 'name', 'category_id', 'description', 'unit', 'price_kes', 'compare_price_kes', 'images', 'stock_qty', 'track_inventory', 'is_service', 'has_variants', 'is_taxable', 'status', 'brand', 'tags']
 const CATEGORY_FIELDS = ['id', 'collectionId', 'collectionName', 'name', 'icon', 'sort_order']
 const STAFF_FIELDS = ['id', 'collectionId', 'collectionName', 'shop_id', 'name', 'role']
+const SERVICE_FIELDS = ['id', 'collectionId', 'collectionName', 'shop_id', 'name', 'category', 'duration_minutes', 'price_kes', 'description', 'color', 'is_active']
 
 let cached = { token: '', exp: 0 }
 
@@ -59,10 +60,12 @@ export default async function handler(req, res) {
   const q = req.query || {}
   const slug = String(q.slug || '').trim()
   const token = String(q.token || '').trim()
+
   try {
     const t = await adminToken()
     let shop = null
     let fields = SHOP_FIELDS
+
     if (slug) {
       if (!/^[A-Za-z0-9-]{1,120}$/.test(slug)) return res.status(404).json({ error: 'Not found' })
       const f = encodeURIComponent(`slug="${slug}"`)
@@ -78,18 +81,38 @@ export default async function handler(req, res) {
     } else {
       return res.status(400).json({ error: 'slug or token required' })
     }
+
     if (!shop || !shop.id) return res.status(404).json({ error: 'Not found' })
+
     if (slug && String(q.catalog || '') === '1') {
-      if (isLocked(shop)) { res.setHeader('Cache-Control', 'public, s-maxage=30'); return res.status(200).json({ products: [], staff: [] }) }
+      if (isLocked(shop)) {
+        res.setHeader('Cache-Control', 'public, s-maxage=30')
+        return res.status(200).json({ products: [], staff: [], services: [] })
+      }
+
       const fp = encodeURIComponent('shop_id="' + shop.id + '" && status="active"')
       const fs = encodeURIComponent('shop_id="' + shop.id + '" && is_active=true')
-      const p = await pbGet(t, '/api/collections/bs_products/records?filter=' + fp + '&perPage=200&sort=name&expand=category_id')
-      const s = await pbGet(t, '/api/collections/bs_staff/records?filter=' + fs + '&perPage=100&sort=name')
-      const products = (p.items || []).map(r => { const o = pick(r, PRODUCT_FIELDS); const c = r.expand && r.expand.category_id; if (c) o.expand = { category_id: pick(c, CATEGORY_FIELDS) }; return o })
+
+      const [p, s, v] = await Promise.all([
+        pbGet(t, '/api/collections/bs_products/records?filter=' + fp + '&perPage=200&sort=name&expand=category_id'),
+        pbGet(t, '/api/collections/bs_staff/records?filter=' + fs + '&perPage=100&sort=name'),
+        pbGet(t, '/api/collections/bs_services/records?filter=' + fs + '&perPage=200&sort=category,name'),
+      ])
+
+      const products = (p.items || []).map(r => {
+        const o = pick(r, PRODUCT_FIELDS)
+        const c = r.expand && r.expand.category_id
+        if (c) o.expand = { category_id: pick(c, CATEGORY_FIELDS) }
+        return o
+      })
+
       const staff = (s.items || []).map(r => pick(r, STAFF_FIELDS))
+      const services = (v.items || []).map(r => pick(r, SERVICE_FIELDS))
+
       res.setHeader('Cache-Control', 'public, s-maxage=30')
-      return res.status(200).json({ products, staff })
+      return res.status(200).json({ products, staff, services })
     }
+
     res.setHeader('Cache-Control', 'public, s-maxage=30')
     const out = pick(shop, fields)
     out.locked = isLocked(shop)

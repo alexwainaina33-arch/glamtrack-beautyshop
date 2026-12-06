@@ -2,3 +2,30 @@ MASTER_PROMPT.md
 
 *.bak
 structure.txt
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated builds
+node_modules/
+dist/
+dev-dist/
+.vite/
+.vercel/
+
+# Local development configuration
+beautyshop/vite.local.config.js
+
+# Temporary backups
+*.backup-*
+*.backup.*
+
+# Private project audit reports
+salestrack-schema-audit.txt
+salestrack-security-rules.txt
+
+# Logs
+*.log
+npm-debug.log*

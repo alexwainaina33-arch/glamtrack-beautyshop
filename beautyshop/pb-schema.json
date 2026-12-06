@@ -1,11 +1,11 @@
 [
     {
         "id": "bscol_admins0001",
-        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins'",
-        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins'",
-        "createRule": "",
-        "updateRule": "@request.auth.id = id || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner')",
-        "deleteRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner'",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && (id = @request.auth.id || bs_shop_admins_via_admin_id.shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && (id = @request.auth.id || bs_shop_admins_via_admin_id.shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
+        "createRule": null,
+        "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.id = id && @request.body.role:changed = false && @request.body.is_active:changed = false",
+        "deleteRule": null,
         "name": "bs_admins",
         "type": "auth",
         "fields": [
@@ -1482,6 +1482,18 @@
                 "required": false,
                 "system": false,
                 "type": "text"
+            },
+            {
+                "hidden": false,
+                "id": "bsec_budget",
+                "max": null,
+                "min": 0,
+                "name": "monthly_budget_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
             }
         ],
         "indexes": [
@@ -2173,6 +2185,176 @@
         "system": false
     },
     {
+        "id": "bscol_paymt0001",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "createRule": "@request.auth.id != \"\" \u0026\u0026 @request.auth.collectionName = \"bs_admins\" \u0026\u0026 (@request.auth.role = \"owner\" || @request.auth.role = \"manager\") \u0026\u0026 @collection.bs_shop_admins:membership.admin_id ?= @request.auth.id \u0026\u0026 @collection.bs_shop_admins:membership.shop_id ?= shop_id",
+        "updateRule": null,
+        "deleteRule": null,
+        "name": "bs_payments",
+        "type": "base",
+        "fields": [
+            {
+                "autogeneratePattern": "[a-z0-9]{15}",
+                "hidden": false,
+                "id": "text3208210256",
+                "max": 15,
+                "min": 15,
+                "name": "id",
+                "pattern": "^[a-z0-9]+$",
+                "presentable": false,
+                "primaryKey": true,
+                "required": true,
+                "system": true,
+                "type": "text"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_shops00001",
+                "hidden": false,
+                "id": "bspy_shopid",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "shop_id",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_custs0001",
+                "hidden": false,
+                "id": "bspy_custid",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "customer_id",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_sales0001",
+                "hidden": false,
+                "id": "bspy_saleid",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "sale_id",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "hidden": false,
+                "id": "bspy_amount",
+                "max": null,
+                "min": 0,
+                "name": "amount_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bspy_method",
+                "maxSelect": 1,
+                "name": "method",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "select",
+                "values": [
+                    "cash",
+                    "mpesa",
+                    "visa_mc"
+                ]
+            },
+            {
+                "hidden": false,
+                "id": "bspy_paidon",
+                "max": "",
+                "min": "",
+                "name": "paid_on",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "date"
+            },
+            {
+                "autogeneratePattern": "",
+                "hidden": false,
+                "id": "bspy_payref",
+                "max": 0,
+                "min": 0,
+                "name": "payment_ref",
+                "pattern": "",
+                "presentable": false,
+                "primaryKey": false,
+                "required": false,
+                "system": false,
+                "type": "text"
+            },
+            {
+                "autogeneratePattern": "",
+                "hidden": false,
+                "id": "bspy_refnce",
+                "max": 0,
+                "min": 0,
+                "name": "reference",
+                "pattern": "",
+                "presentable": false,
+                "primaryKey": false,
+                "required": false,
+                "system": false,
+                "type": "text"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_admins0001",
+                "hidden": false,
+                "id": "bspy_crtdby",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "created_by",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "hidden": false,
+                "id": "autodate2990389176",
+                "name": "created",
+                "onCreate": true,
+                "onUpdate": false,
+                "presentable": false,
+                "system": false,
+                "type": "autodate"
+            },
+            {
+                "hidden": false,
+                "id": "autodate3332085495",
+                "name": "updated",
+                "onCreate": true,
+                "onUpdate": true,
+                "presentable": false,
+                "system": false,
+                "type": "autodate"
+            }
+        ],
+        "indexes": [
+            "CREATE INDEX idx_bs_payments_shop ON bs_payments (shop_id)",
+            "CREATE INDEX idx_bs_payments_customer ON bs_payments (customer_id)",
+            "CREATE INDEX idx_bs_payments_sale ON bs_payments (sale_id)"
+        ],
+        "system": false
+    },
+    {
         "id": "bscol_pvar00001",
         "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && product_id.shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
         "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && product_id.shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
@@ -2340,8 +2522,8 @@
     },
     {
         "id": "bscol_prods0001",
-        "listRule": "status = \"active\" || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
-        "viewRule": "status = \"active\" || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
         "createRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && (@request.auth.role = 'owner' || @request.auth.role = 'manager')",
         "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
         "deleteRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id && (@request.auth.role = 'owner' || @request.auth.role = 'manager')",
@@ -2627,6 +2809,34 @@
             },
             {
                 "hidden": false,
+                "id": "bspr_vcls00",
+                "maxSelect": 1,
+                "name": "vat_class",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "select",
+                "values": [
+                    "standard",
+                    "zero_rated",
+                    "exempt",
+                    "custom"
+                ]
+            },
+            {
+                "hidden": false,
+                "id": "bspr_vrate0",
+                "max": 100,
+                "min": 0,
+                "name": "vat_rate_custom",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
                 "id": "autodate2990389176",
                 "name": "created",
                 "onCreate": true,
@@ -2745,7 +2955,7 @@
         "id": "bscol_reviews0001",
         "listRule": "is_approved = true || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
         "viewRule": "is_approved = true || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
-        "createRule": "",
+        "createRule": "@request.body.is_approved = false && @request.body.owner_reply:isset = false",
         "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id && (@request.auth.role = 'owner' || @request.auth.role = 'manager')",
         "deleteRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id && (@request.auth.role = 'owner' || @request.auth.role = 'manager')",
         "name": "bs_reviews",
@@ -2989,6 +3199,58 @@
                 "onlyInt": false,
                 "presentable": false,
                 "required": true,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bssi_vcls00",
+                "maxSelect": 1,
+                "name": "vat_class",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "select",
+                "values": [
+                    "standard",
+                    "zero_rated",
+                    "exempt",
+                    "custom"
+                ]
+            },
+            {
+                "hidden": false,
+                "id": "bssi_vrate0",
+                "max": 100,
+                "min": 0,
+                "name": "vat_rate",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bssi_net000",
+                "max": null,
+                "min": 0,
+                "name": "net_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bssi_vamt00",
+                "max": null,
+                "min": 0,
+                "name": "vat_amount_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
                 "system": false,
                 "type": "number"
             },
@@ -3517,9 +3779,9 @@
         "id": "bscol_sadmin0001",
         "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
         "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
-        "createRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner' && admin_id = @request.auth.id",
-        "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
-        "deleteRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "createRule": "@request.auth.id != \"\" \u0026\u0026 @request.auth.collectionName = \"bs_admins\" \u0026\u0026 @request.auth.role = \"owner\" \u0026\u0026 admin_id = @request.auth.id",
+        "updateRule": null,
+        "deleteRule": null,
         "name": "bs_shop_admins",
         "type": "base",
         "fields": [
@@ -3588,11 +3850,11 @@
     },
     {
         "id": "bscol_shops00001",
-        "listRule": "slug != \"\"",
-        "viewRule": "slug != \"\"",
-        "createRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner'",
-        "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner' && bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
-        "deleteRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner' && bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "createRule": "@request.auth.id != \"\" \u0026\u0026 @request.auth.collectionName = \"bs_admins\" \u0026\u0026 @request.auth.role = \"owner\"",
+        "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && @request.auth.role = 'owner' && bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id && @request.body.plan:changed = false && @request.body.subscription_status:changed = false && @request.body.subscription_ends_at:changed = false && @request.body.trial_ends_at:changed = false && @request.body.last_payment_ref:changed = false && @request.body.referral_code:changed = false && @request.body.referral_code_used:changed = false && @request.body.signup_source:changed = false && @request.body.is_active:changed = false && @request.body.slug:changed = false",
+        "deleteRule": null,
         "name": "bs_shops",
         "type": "base",
         "fields": [
@@ -4073,6 +4335,156 @@
             },
             {
                 "hidden": false,
+                "id": "bss_lyen0",
+                "name": "loyalty_enabled",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "hidden": false,
+                "id": "bss_learn0",
+                "max": null,
+                "min": 1,
+                "name": "loyalty_earn_rate",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_lrdm00",
+                "max": null,
+                "min": 0,
+                "name": "loyalty_redeem_rate",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_lminr0",
+                "max": null,
+                "min": 0,
+                "name": "loyalty_min_redeem",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_loff00",
+                "name": "loyalty_off",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "hidden": false,
+                "id": "bss_lcap00",
+                "max": 90,
+                "min": 0,
+                "name": "loyalty_cap_pct",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_lminp00",
+                "max": null,
+                "min": 0,
+                "name": "loyalty_min_points",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_lpval00",
+                "max": null,
+                "min": 0,
+                "name": "loyalty_point_value_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_tdlim00",
+                "name": "till_limit_discount",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "hidden": false,
+                "id": "bss_tdmax00",
+                "max": 100,
+                "min": 0,
+                "name": "till_cashier_max_discount_pct",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_tdcost0",
+                "name": "till_block_below_cost",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "hidden": false,
+                "id": "bss_tclim000",
+                "max": null,
+                "min": 0,
+                "name": "till_credit_limit_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bss_pinvat",
+                "name": "prices_include_vat",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "hidden": false,
+                "id": "bss_pubgoog",
+                "name": "public_on_google",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "hidden": false,
                 "id": "autodate2990389176",
                 "name": "created",
                 "onCreate": true,
@@ -4099,8 +4511,8 @@
     },
     {
         "id": "bscol_staff0001",
-        "listRule": "is_active = true || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
-        "viewRule": "is_active = true || (@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id)",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
         "createRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && (@request.auth.role = 'owner' || @request.auth.role = 'manager')",
         "updateRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id && (@request.auth.role = 'owner' || @request.auth.role = 'manager')",
         "deleteRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id && @request.auth.role = 'owner'",
@@ -4295,6 +4707,149 @@
         "system": false
     },
     {
+        "id": "bscol_supplpay1",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "createRule": "@request.auth.id != \"\" \u0026\u0026 @request.auth.collectionName = \"bs_admins\" \u0026\u0026 (@request.auth.role = \"owner\" || @request.auth.role = \"manager\") \u0026\u0026 @collection.bs_shop_admins:membership.admin_id ?= @request.auth.id \u0026\u0026 @collection.bs_shop_admins:membership.shop_id ?= shop_id",
+        "updateRule": null,
+        "deleteRule": null,
+        "name": "bs_supplier_payments",
+        "type": "base",
+        "fields": [
+            {
+                "autogeneratePattern": "[a-z0-9]{15}",
+                "hidden": false,
+                "id": "text3208210256",
+                "max": 15,
+                "min": 15,
+                "name": "id",
+                "pattern": "^[a-z0-9]+$",
+                "presentable": false,
+                "primaryKey": true,
+                "required": true,
+                "system": true,
+                "type": "text"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_shops00001",
+                "hidden": false,
+                "id": "bssp_shopid",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "shop_id",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "autogeneratePattern": "",
+                "hidden": false,
+                "id": "bssp_supname",
+                "max": 200,
+                "min": 0,
+                "name": "supplier_name",
+                "pattern": "",
+                "presentable": false,
+                "primaryKey": false,
+                "required": true,
+                "system": false,
+                "type": "text"
+            },
+            {
+                "hidden": false,
+                "id": "bssp_amount",
+                "max": null,
+                "min": 0.01,
+                "name": "amount_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bssp_method",
+                "maxSelect": 1,
+                "name": "method",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "select",
+                "values": [
+                    "cash",
+                    "mpesa",
+                    "bank"
+                ]
+            },
+            {
+                "hidden": false,
+                "id": "bssp_paidon",
+                "max": "",
+                "min": "",
+                "name": "paid_on",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "date"
+            },
+            {
+                "autogeneratePattern": "",
+                "hidden": false,
+                "id": "bssp_refnce",
+                "max": 0,
+                "min": 0,
+                "name": "reference",
+                "pattern": "",
+                "presentable": false,
+                "primaryKey": false,
+                "required": false,
+                "system": false,
+                "type": "text"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_admins0001",
+                "hidden": false,
+                "id": "bssp_crtdby",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "created_by",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "hidden": false,
+                "id": "autodate2990389176",
+                "name": "created",
+                "onCreate": true,
+                "onUpdate": false,
+                "presentable": false,
+                "system": false,
+                "type": "autodate"
+            },
+            {
+                "hidden": false,
+                "id": "autodate3332085495",
+                "name": "updated",
+                "onCreate": true,
+                "onUpdate": true,
+                "presentable": false,
+                "system": false,
+                "type": "autodate"
+            }
+        ],
+        "indexes": [
+            "CREATE INDEX idx_bs_suppay_shop ON bs_supplier_payments (shop_id)",
+            "CREATE INDEX idx_bs_suppay_name ON bs_supplier_payments (supplier_name)"
+        ],
+        "system": false
+    },
+    {
         "id": "bscol_testim0001",
         "listRule": "approved = true",
         "viewRule": "approved = true",
@@ -4474,6 +5029,239 @@
         "indexes": [
             "CREATE INDEX idx_bs_testimonials_approved ON bs_testimonials (approved)",
             "CREATE INDEX idx_bs_testimonials_country ON bs_testimonials (country)"
+        ],
+        "system": false
+    },
+    {
+        "id": "bscol_zrepo0001",
+        "listRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "viewRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "createRule": "@request.auth.id != '' && @request.auth.collectionName = 'bs_admins' && (@request.auth.role = 'owner' || @request.auth.role = 'manager' || @request.auth.role = 'cashier') && shop_id.bs_shop_admins_via_shop_id.admin_id ?= @request.auth.id",
+        "updateRule": null,
+        "deleteRule": null,
+        "name": "bs_zreports",
+        "type": "base",
+        "fields": [
+            {
+                "autogeneratePattern": "[a-z0-9]{15}",
+                "hidden": false,
+                "id": "text3208210256",
+                "max": 15,
+                "min": 15,
+                "name": "id",
+                "pattern": "^[a-z0-9]+$",
+                "presentable": false,
+                "primaryKey": true,
+                "required": true,
+                "system": true,
+                "type": "text"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_shops00001",
+                "hidden": false,
+                "id": "bszr_shopid",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "shop_id",
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "autogeneratePattern": "",
+                "hidden": false,
+                "id": "bszr_rdate",
+                "max": 0,
+                "min": 0,
+                "name": "report_date",
+                "pattern": "",
+                "presentable": true,
+                "primaryKey": false,
+                "required": true,
+                "system": false,
+                "type": "text"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_ofl00",
+                "max": null,
+                "min": 0,
+                "name": "opening_float_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_csh00",
+                "max": null,
+                "min": 0,
+                "name": "total_cash_sales_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_mps00",
+                "max": null,
+                "min": 0,
+                "name": "total_mpesa_sales_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_crd00",
+                "max": null,
+                "min": 0,
+                "name": "total_card_sales_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_rev00",
+                "max": null,
+                "min": 0,
+                "name": "total_revenue_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_cexp0",
+                "max": null,
+                "min": 0,
+                "name": "cash_expenses_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_expc0",
+                "max": null,
+                "min": null,
+                "name": "expected_cash_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_actc0",
+                "max": null,
+                "min": null,
+                "name": "actual_cash_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": true,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_var00",
+                "max": null,
+                "min": null,
+                "name": "variance_kes",
+                "onlyInt": false,
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "number"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_dnom0",
+                "maxSize": 0,
+                "name": "denominations_json",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "json"
+            },
+            {
+                "hidden": false,
+                "id": "bszr_bal00",
+                "name": "is_balanced",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "bool"
+            },
+            {
+                "cascadeDelete": false,
+                "collectionId": "bscol_admins0001",
+                "hidden": false,
+                "id": "bszr_clsby",
+                "maxSelect": 1,
+                "minSelect": 0,
+                "name": "closed_by",
+                "presentable": false,
+                "required": false,
+                "system": false,
+                "type": "relation"
+            },
+            {
+                "autogeneratePattern": "",
+                "hidden": false,
+                "id": "bszr_notes",
+                "max": 0,
+                "min": 0,
+                "name": "notes",
+                "pattern": "",
+                "presentable": false,
+                "primaryKey": false,
+                "required": false,
+                "system": false,
+                "type": "text"
+            },
+            {
+                "hidden": false,
+                "id": "autodate2990389176",
+                "name": "created",
+                "onCreate": true,
+                "onUpdate": false,
+                "presentable": false,
+                "system": false,
+                "type": "autodate"
+            },
+            {
+                "hidden": false,
+                "id": "autodate3332085495",
+                "name": "updated",
+                "onCreate": true,
+                "onUpdate": true,
+                "presentable": false,
+                "system": false,
+                "type": "autodate"
+            }
+        ],
+        "indexes": [
+            "CREATE INDEX idx_bs_zreports_shop ON bs_zreports (shop_id)",
+            "CREATE INDEX idx_bs_zreports_date ON bs_zreports (report_date)",
+            "CREATE UNIQUE INDEX idx_bs_zreports_shop_date ON bs_zreports (shop_id, report_date)"
         ],
         "system": false
     }
