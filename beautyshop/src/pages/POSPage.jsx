@@ -1039,7 +1039,7 @@ export default function POSPage() {
           </div>
 
           {/* Items */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: '6px 13px' }}>
+          <div className="pos-cart-items" style={{ flex: 1, overflowY: 'auto', padding: '6px 13px' }}>
             {!cart.length ? (
               <div style={{ textAlign: 'center', padding: '36px 0', color: '#b08090' }}>
                 <ShoppingBag size={30} style={{ margin: '0 auto 8px', display: 'block', opacity: 0.2 }} />
@@ -1127,7 +1127,7 @@ export default function POSPage() {
           </div>
 
           {/* Payment */}
-          <div style={{ padding: '0 13px 12px' }}>
+          <div className="pos-pay" style={{ padding: '0 13px 12px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 5, marginBottom: 7 }}>
               {[
                 { v: 'cash', icon: <Banknote size={13}/>, label: 'Cash' },
