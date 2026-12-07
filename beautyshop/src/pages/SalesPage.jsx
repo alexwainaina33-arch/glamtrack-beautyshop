@@ -119,7 +119,7 @@ export default function SalesPage() {
     try {
       const all = await pb.collection(C.SALES).getFullList({
         filter: buildFilter(),
-        fields: 'id,total_kes,gross_profit_kes,status,payment_status',
+        fields: 'id,total_kes,gross_profit_kes,tax_amount_kes,status,payment_status',
         '$autoCancel': false, '$cancelKey': 'sales-summary'
       })
       let revenue = 0, profit = 0, paidCount = 0, count = 0
@@ -128,7 +128,7 @@ export default function SalesPage() {
         if (s.status === 'voided' || s.status === 'refunded') return // not real income
         count++
         if (s.payment_status === 'pending' || s.payment_status === 'partial') credit.push(s)
-        else { revenue += s.total_kes || 0; profit += s.gross_profit_kes || 0; paidCount++ }
+        else { revenue += s.total_kes || 0; profit += (s.gross_profit_kes || 0) - (s.tax_amount_kes || 0); paidCount++ }
       })
       let outstanding = 0
       if (credit.length) {
@@ -414,7 +414,7 @@ export default function SalesPage() {
         }
         if (!isCashier) {
           base.Served_By = s.expand?.served_by?.name || ''
-          base.Profit_KES = s.gross_profit_kes || 0
+          base.Profit_KES = (s.gross_profit_kes || 0) - (s.tax_amount_kes || 0)
           base.Notes = String(s.notes || '').replace(/\s+/g, ' ').trim()
         }
         return base
@@ -615,7 +615,7 @@ export default function SalesPage() {
                     <td>{fmtKES(sale.subtotal_kes)}</td>
                     <td style={{ color: '#dc2626' }}>{sale.discount_kes > 0 ? fmtKES(sale.discount_kes) : '—'}</td>
                     <td style={{ fontWeight: 700 }}>{fmtKES(sale.total_kes)}</td>
-                    {!isCashier && <td style={{ color: '#059669', fontWeight: 600 }}>{fmtKES(sale.gross_profit_kes)}</td>}
+                    {!isCashier && <td style={{ color: '#059669', fontWeight: 600 }}>{fmtKES((sale.gross_profit_kes || 0) - (sale.tax_amount_kes || 0))}</td>}
                     <td>
                       <span style={{ fontSize: 12, background: sale.payment_status === 'pending' ? '#fef3c7' : '#f5edf0', color: sale.payment_status === 'pending' ? '#b45309' : '#6b4050', padding: '2px 8px', borderRadius: 20, fontWeight: sale.payment_status === 'pending' ? 700 : 400 }}>
                         {sale.payment_method === 'cash' ? '💵' : sale.payment_method === 'mpesa' ? '📱' : sale.payment_method === 'credit' ? '💳' : '💳'} {METHOD_LABEL[sale.payment_method] || sale.payment_method}
