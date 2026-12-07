@@ -5,7 +5,7 @@ import { hasRequiredPlan, PLAN_PRICES } from '../lib/planAccess'
 import PlanGuard from '../components/PlanGuard'
 import { useAuth } from '../context/AuthContext'
 import pb, { C } from '../lib/pb'
-import { fmtKES, fmtDate, fmtDateTime, pctChange, r2 } from '../lib/utils'
+import { fmtKES, fmtDate, fmtDateTime, pctChange, r2, paymentName } from '../lib/utils'
 import { startOfDay, endOfDay, startOfMonth, endOfMonth, subDays, addDays, subMonths, differenceInCalendarDays, format } from 'date-fns'
 import { TrendingUp, TrendingDown, AlertCircle, ArrowRight, CheckCircle2, Circle, Store, Package, Tag, Users, ShoppingCart, Wrench, ChevronRight, X } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
@@ -1479,12 +1479,12 @@ export default function DashboardPage() {
                     : recentSales.map(sale => (
                       <div key={sale.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid #f5edf0' }}>
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 600, color: '#1a1a1f' }}>{sale.receipt_no}</div>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: '#1a1a1f' }}>{String(sale.receipt_no || '').split('-').slice(-2).join('-')}</div>
                           <div style={{ fontSize: 11, color: '#9b6070' }}>{fmtDateTime(sale.created)}</div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           <div style={{ fontSize: 14, fontWeight: 700, color: '#c8456a' }}>{fmtKES(sale.total_kes)}</div>
-                          <div style={{ fontSize: 11, color: '#9b6070' }}>{sale.payment_method}</div>
+                          <div style={{ fontSize: 11, color: '#9b6070' }}>{paymentName(sale.payment_method)}</div>
                         </div>
                       </div>
                     ))

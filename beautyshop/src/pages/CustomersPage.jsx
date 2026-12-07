@@ -131,7 +131,7 @@ export default function CustomersPage() {
   const loadData = async () => {
     setLoading(true)
     try {
-      const res = await pb.collection(C.CUSTOMERS).getList(1, 500, { filter: `shop_id="${shop.id}"`, sort: '-total_spent_kes' }).then(r => { setCustomerTotal(r.totalItems || 0); return r.items })
+      const res = await pb.collection(C.CUSTOMERS).getList(1, 500, { filter: `shop_id="${shop.id}" && notes!~"__SUPPLIER__"`, sort: '-total_spent_kes' }).then(r => { setCustomerTotal(r.totalItems || 0); return r.items })
       setCustomers(res)
     } catch (err) {
       toast.error('Could not load customers: ' + (err?.message || 'Unknown error'))

@@ -66,6 +66,8 @@ export const paymentLabel = (method) => {
   return map[method] || method
 }
 
+export const paymentName = (m) => ({ cash: 'Cash', mpesa: 'M-Pesa', visa_mc: 'Card', card: 'Card', bank: 'Bank', mixed: 'Split', credit: 'Credit', credit_unpaid: 'Credit (unpaid)' }[m] || m)
+
 // Debounce
 export const debounce = (fn, ms = 300) => {
   let t

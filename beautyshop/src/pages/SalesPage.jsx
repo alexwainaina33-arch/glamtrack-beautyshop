@@ -618,7 +618,7 @@ export default function SalesPage() {
                     {!isCashier && <td style={{ color: '#059669', fontWeight: 600 }}>{fmtKES(sale.gross_profit_kes)}</td>}
                     <td>
                       <span style={{ fontSize: 12, background: sale.payment_status === 'pending' ? '#fef3c7' : '#f5edf0', color: sale.payment_status === 'pending' ? '#b45309' : '#6b4050', padding: '2px 8px', borderRadius: 20, fontWeight: sale.payment_status === 'pending' ? 700 : 400 }}>
-                        {sale.payment_method === 'cash' ? '💵' : sale.payment_method === 'mpesa' ? '📱' : sale.payment_method === 'credit' ? '💳' : '💳'} {sale.payment_method}
+                        {sale.payment_method === 'cash' ? '💵' : sale.payment_method === 'mpesa' ? '📱' : sale.payment_method === 'credit' ? '💳' : '💳'} {METHOD_LABEL[sale.payment_method] || sale.payment_method}
                         {sale.payment_status === 'pending' && ' ⚠️'}
                       </span>
                       {sale.payment_status === 'pending' && paidMap[sale.id] > 0 && (

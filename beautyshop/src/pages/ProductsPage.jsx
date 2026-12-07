@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import pb, { C, PB_URL } from '../lib/pb'
 import { fmtKES, r2 } from '../lib/utils'
@@ -506,7 +506,7 @@ export default function ProductsPage() {
   const filtered = products.filter(p => {
     const matchSearch = !search || p.name?.toLowerCase().includes(search.toLowerCase()) || p.barcode?.includes(search) || p.sku?.includes(search) || p.brand?.toLowerCase().includes(search.toLowerCase())
     const matchCat = !filterCat || p.category_id === filterCat
-    return matchSearch && matchCat
+    return matchSearch && matchCat && (p.status !== 'archived' || !!search)
   })
 
   return (

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import pb, { C } from '../lib/pb'
-import { fmtKES, fmtDateTime } from '../lib/utils'
+import { fmtKES, fmtDateTime, paymentName } from '../lib/utils'
 import { format, startOfDay, endOfDay } from 'date-fns'
 import { useReactToPrint } from 'react-to-print'
 import { Printer, CheckCircle, AlertTriangle } from 'lucide-react'
@@ -171,7 +171,7 @@ export default function ReconciliationPage() {
                     {sales.map(s => (
                       <tr key={s.id} style={{ borderBottom: '1px solid #f5edf0' }}>
                         <td style={{ padding: '8px 16px', fontFamily: 'monospace', fontSize: 11 }}>{s.receipt_no}</td>
-                        <td style={{ padding: '8px 16px' }}>{s.payment_method === 'cash' ? '💵' : s.payment_method === 'mpesa' ? '📱' : '💳'} {s.payment_method}</td>
+                        <td style={{ padding: '8px 16px' }}>{s.payment_method === 'cash' ? '💵' : s.payment_method === 'mpesa' ? '📱' : '💳'} {paymentName(s.payment_method)}</td>
                         <td style={{ padding: '8px 16px', textAlign: 'right', fontWeight: 600 }}>{fmtKES(s.total_kes)}</td>
                       </tr>
                     ))}

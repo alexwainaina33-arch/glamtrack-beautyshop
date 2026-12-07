@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import pb, { C } from '../lib/pb'
-import { fmtKES, fmtDate } from '../lib/utils'
+import { fmtKES, fmtDate, paymentName } from '../lib/utils'
 import { format, startOfMonth, endOfMonth, subMonths, subDays, addDays } from 'date-fns'
 import { Plus, X, Edit, TrendingUp, Award, Scissors } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -756,7 +756,7 @@ export default function StaffPage() {
                           <td style={{ fontSize: 12, color: '#9b6070' }}>{p.period_from} → {p.period_to}</td>
                           <td>{fmtKES(p.total_sales_kes || 0)}</td>
                           <td style={{ fontWeight: 700, color: '#d97706' }}>{fmtKES(p.commission_kes)}</td>
-                          <td style={{ fontSize: 12 }}>{p.payment_method === 'cash' ? '💵' : p.payment_method === 'mpesa' ? '📱' : '🏦'} {p.payment_method}</td>
+                          <td style={{ fontSize: 12 }}>{p.payment_method === 'cash' ? '💵' : p.payment_method === 'mpesa' ? '📱' : '🏦'} {paymentName(p.payment_method)}</td>
                           <td style={{ fontSize: 12, color: '#9b6070' }}>{p.paid_date || '—'}</td>
                           <td><span style={{ background: '#f0fdf4', color: '#059669', padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700 }}>✅ Paid</span></td>
                           <td>

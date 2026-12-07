@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import pb, { C } from '../lib/pb'
-import { fmtKES, fmtDate } from '../lib/utils'
+import { fmtKES, fmtDate, paymentName } from '../lib/utils'
 import { Plus, X, Edit2, Trash2, Upload } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { format, startOfMonth, endOfMonth, startOfWeek, subMonths, subDays, differenceInCalendarDays, parseISO, isValid, startOfQuarter, endOfQuarter, startOfYear, endOfYear } from 'date-fns'
@@ -405,7 +405,7 @@ export default function ExpensesPage() {
         </div>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: '#3d1020', marginBottom: 8 }}>
           {Object.entries(byMethod).map(([m, v]) => (
-            <span key={m}><strong style={{ textTransform: 'capitalize' }}>{m}</strong>: {fmtKES(v)}</span>
+            <span key={m}><strong style={{ textTransform: 'capitalize' }}>{paymentName(m)}</strong>: {fmtKES(v)}</span>
           ))}
         </div>
         {byMethod.cash > 0 && (
@@ -489,7 +489,7 @@ export default function ExpensesPage() {
                     <div style={{ fontWeight: 700, color: '#dc2626', whiteSpace: 'nowrap' }}>{fmtKES(exp.amount_kes)}</div>
                   </div>
                   <div style={{ fontSize: 12, color: '#9b6070', marginTop: 4 }}>
-                    {fmtDate(exp.expense_date)} | {exp.expand?.category_id ? `${exp.expand.category_id.icon} ${exp.expand.category_id.name}` : 'Uncategorized'} | {exp.payment_method}
+                    {fmtDate(exp.expense_date)} | {exp.expand?.category_id ? `${exp.expand.category_id.icon} ${exp.expand.category_id.name}` : 'Uncategorized'} | {paymentName(exp.payment_method)}
                   </div>
                   {exp.reference && <div style={{ fontSize: 11, color: '#9b6070', marginTop: 2 }}>Ref: {exp.reference}</div>}
                   {exp.receipt_file && <a href={receiptUrl(exp)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#3b82f6', display: 'inline-block', marginTop: 4 }}>Receipt attached</a>}
@@ -522,9 +522,9 @@ export default function ExpensesPage() {
                         : <span style={{ color: '#9b6070', fontSize: 12 }}>Uncategorized</span>}
                     </td>
                     <td>
-                      <span style={{ fontSize: 12, background: '#f5edf0', padding: '2px 8px', borderRadius: 20 }}>{exp.payment_method}</span>
+                      <span style={{ fontSize: 12, background: '#f5edf0', padding: '2px 8px', borderRadius: 20 }}>{paymentName(exp.payment_method)}</span>
                     </td>
-                    <td style={{ fontWeight: 700, color: '#dc2626', fontSize: 15 }}>{fmtKES(exp.amount_kes)}</td>
+                    <td style={{ fontWeight: 700, color: '#dc2626', fontSize: 15, whiteSpace: 'nowrap' }}>{fmtKES(exp.amount_kes)}</td>
                     <td>{exp.receipt_file ? <a href={receiptUrl(exp)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: '#3b82f6' }}>📎 Attached</a> : '—'}</td>
                     <td>
                       <div style={{ display: 'flex', gap: 6 }}>

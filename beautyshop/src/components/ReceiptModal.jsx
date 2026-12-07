@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useReactToPrint } from 'react-to-print'
 import pb from '../lib/pb'
-import { fmtKES, fmtDateTime } from '../lib/utils'
+import { fmtKES, fmtDateTime, paymentName } from '../lib/utils'
 import { X, Printer, Send } from 'lucide-react'
 
 export default function ReceiptModal({ sale, shop, onClose }) {
@@ -156,7 +156,7 @@ export default function ReceiptModal({ sale, shop, onClose }) {
                 <span>TOTAL</span><span>KES {sale.total_kes?.toLocaleString()}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                <span>Payment</span><span style={{ textTransform: 'uppercase' }}>{sale.payment_method}</span>
+                <span>Payment</span><span style={{ textTransform: 'uppercase' }}>{paymentName(sale.payment_method)}</span>
               </div>
               {sale.change > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>

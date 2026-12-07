@@ -1,3 +1,4 @@
+import { paymentName } from '../lib/utils'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import pb, { C, PB_URL } from '../lib/pb'
@@ -214,7 +215,7 @@ export default function ReceiptPublicPage() {
             <span>TOTAL</span><span style={{ color: brand }}>{fmtKES(sale.total_kes)}</span>
           </div>
           <div style={{ fontSize: 12, color: '#9b6070', marginTop: 6 }}>
-            Paid via <strong style={{ color: '#1a1a1f' }}>{sale.payment_method?.toUpperCase()}</strong> · {sale.payment_status}
+            Paid via <strong style={{ color: '#1a1a1f' }}>{paymentName(sale.payment_method)}</strong> · {sale.payment_status}
           </div>
         </div>
 
