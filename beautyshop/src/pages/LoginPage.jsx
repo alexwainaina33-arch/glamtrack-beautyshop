@@ -548,7 +548,7 @@ export default function LoginPage() {
   // ── DEMO LOGIN
   const handleDemoLogin = async () => {
     // Without ?demo=1, send people to the landing page's validated lead form
-    if (!cameFromLandingPage) { window.location.href = '/landing.html#try-demo'; return }
+    if (!cameFromLandingPage) { window.location.href = '/#try-demo'; return }
     setLoading(true)
     try {
       await login('demo@salestrack.co.ke', 'demo123456')

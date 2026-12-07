@@ -40,7 +40,7 @@ export default function TutorialPage() {
 
         {/* Back to website */}
         <div style={{ textAlign:'center', marginBottom:16 }}>
-          <button onClick={() => window.location.href='/landing.html'} style={{
+          <button onClick={() => window.location.href='/'} style={{
             background:'none', border:'none', color:'#f7c5d055',
             fontSize:13, cursor:'pointer', fontFamily:'Nunito,sans-serif'
           }}>← Back to SalesTrack website</button>

@@ -34,7 +34,7 @@ export default function NotFoundPage() {
             fontFamily:'Nunito,sans-serif'
           }}>Sign in</button>
         </div>
-        <button onClick={() => window.location.href='/landing.html'} style={{
+        <button onClick={() => window.location.href='/'} style={{
           marginTop:16, background:'none', border:'none',
           color:'#f7c5d044', fontSize:13, cursor:'pointer',
           fontFamily:'Nunito,sans-serif'

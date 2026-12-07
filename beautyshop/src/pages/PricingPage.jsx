@@ -463,7 +463,7 @@ export default function PricingPage() {
         <nav aria-label="Other pages" style={{ textAlign: 'center', marginTop: 8, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button type="button" onClick={() => navigate('/login')} style={navBtn}>← Back to login</button>
           <button type="button" onClick={() => navigate('/tutorial')} style={navBtn}>← Back to tutorial</button>
-          <button type="button" onClick={() => { window.location.href = '/landing.html' }} style={navBtn}>← SalesTrack website</button>
+          <button type="button" onClick={() => { window.location.href = '/' }} style={navBtn}>← SalesTrack website</button>
         </nav>
       </main>
     </div>
