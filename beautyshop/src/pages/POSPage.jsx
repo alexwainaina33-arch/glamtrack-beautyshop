@@ -110,6 +110,8 @@ export default function POSPage() {
   const audioRef = useRef(null)
   const custSearchTimer = useRef(null)
   const attemptRef = useRef(null)
+const cartListRef = useRef(null)
+useEffect(() => { const el = cartListRef.current; if (el) el.scrollTop = el.scrollHeight }, [cart.length])
 
   useEffect(() => {
     if (shop && !authLoading) {
@@ -865,7 +867,7 @@ export default function POSPage() {
         </div>
       )}
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div><div className="page-title">Point of Sale 🛒</div><div className="page-subtitle">Scan, tap, sell · Barcode scanner always ready</div></div>
+        <div><div className="page-title">Point of Sale 🛒</div><div className="page-subtitle pos-subtitle">Scan, tap, sell · Barcode scanner always ready</div></div>
         <div style={{ display: 'flex', gap: 8 }}>
           {heldSales.length > 0 && (
             <button className="btn-secondary" onClick={() => setShowHeld(true)} style={{ position: 'relative' }}>
@@ -1039,7 +1041,7 @@ export default function POSPage() {
           </div>
 
           {/* Items */}
-          <div className="pos-cart-items" style={{ flex: 1, overflowY: 'auto', padding: '6px 13px' }}>
+          <div className="pos-cart-items" ref={cartListRef} style={{ flex: 1, overflowY: 'auto', padding: '6px 13px' }}>
             {!cart.length ? (
               <div style={{ textAlign: 'center', padding: '36px 0', color: '#b08090' }}>
                 <ShoppingBag size={30} style={{ margin: '0 auto 8px', display: 'block', opacity: 0.2 }} />
