@@ -112,6 +112,8 @@ export default function BookingPage() {
           catalogP.then(c => c.staff || []).catch(() => []),
         ])
         setServices(svcs)
+        // No services: send visitors to the shop page instead of a dead end
+        if (svcs.length === 0) { window.location.replace(`/shop/${slug}`); return }
         setStaff(stf)
 
         // GOLDMINE #6 — social proof: last booking
