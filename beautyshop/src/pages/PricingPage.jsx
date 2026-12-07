@@ -75,14 +75,6 @@ const GROWTH_GROUPS = [
 
 const ENTERPRISE_GROUPS = [
   {
-    label: '🏢 Multi-Branch & Compliance',
-    items: [
-      'Unlimited branches under one login',
-      'Multi-branch sales & profit dashboard',
-      'Multi-currency support (KES, USD, GBP, EUR)',
-    ],
-  },
-  {
     label: '🤝 White-Glove Service',
     items: [
       'Dedicated account manager',
@@ -99,7 +91,7 @@ const PLAN_DEFS = [
     tagline: 'Everything you need to run your shop from your phone',
     intro: null,
     groups: [{ label: null, items: STARTER_FEATURES }],
-    missing: ['Appointment booking page', 'Staff commissions & attendance', 'Smart business insights', 'Lender-ready P&L report', 'Multi-branch management'],
+    missing: ['Appointment booking page', 'Staff commissions & attendance', 'Smart business insights', 'Lender-ready P&L report'],
     price: { monthly: 2999, yearly: 29990 },
     dailyCost: { monthly: 100, yearly: 82 },
     save: { monthly: null, yearly: '2 months free — save KES 5,998' },
@@ -109,14 +101,14 @@ const PLAN_DEFS = [
     tagline: 'For shops with staff, bookings and bigger ambitions',
     intro: 'Everything in Starter, plus:',
     groups: GROWTH_GROUPS,
-    missing: ['Multi-branch management', 'Dedicated account manager'],
+    missing: ['Dedicated account manager'],
     price: { monthly: 4999, yearly: 49990 },
     dailyCost: { monthly: 167, yearly: 137 },
     save: { monthly: null, yearly: '2 months free — save KES 9,998' },
   },
   {
     id: 'enterprise', name: 'Enterprise', highlight: false,
-    tagline: 'For multi-branch businesses scaling across Kenya',
+    tagline: 'For businesses that want hands-on support as they grow',
     intro: 'Everything in Growth, plus:',
     groups: ENTERPRISE_GROUPS,
     missing: [],

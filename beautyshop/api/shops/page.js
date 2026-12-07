@@ -1,6 +1,6 @@
 // api/shops/page.js - serves /shop/<slug> with crawlable HTML (title, canonical, JSON-LD, visible text).
 // Falls back to the normal index.html on any problem. Phone and email are never included.
-const SITE = 'https://salestrack.doublexsoftware.com'
+const SITE = 'https://salestrack.tech'
 const PB_URL = process.env.PB_URL || 'https://fieldtrack-kenya.fly.dev'
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

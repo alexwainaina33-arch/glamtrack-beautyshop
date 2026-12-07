@@ -4,7 +4,7 @@
 
 A mobile-first, offline-capable, multi-tenant POS and business management platform — purpose-built for small and medium businesses across East Africa. Salons, electronics shops, pharmacies, boutiques, restaurants, hardware stores, agrovets — one platform, zero laptop required.
 
-**🔗 Live:** [getsalestrack.vercel.app](https://getsalestrack.vercel.app)
+**🔗 Live:** [salestrack.tech](https://salestrack.tech)
 
 ---
 
@@ -80,7 +80,7 @@ SalesTrack is live in production, processing real transactions for real business
 
 ## 🤝 Interested?
 
-Whether you're a business owner who wants to see SalesTrack running your shop, a developer curious about the architecture, or just exploring — reach out via [WhatsApp](https://wa.me/254716555043) or visit the [live demo](https://getsalestrack.vercel.app/login).
+Whether you're a business owner who wants to see SalesTrack running your shop, a developer curious about the architecture, or just exploring — reach out via [WhatsApp](https://wa.me/254716555043) or visit the [live demo](https://salestrack.tech/login).
 
 ---
 

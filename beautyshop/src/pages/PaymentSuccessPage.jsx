@@ -13,7 +13,7 @@ const PLAN_DAILY_COSTS = {
 const PLAN_MESSAGES = {
   starter:    'Less than a loaf of bread — for your entire business records, stock alerts, and daily profit reports.',
   growth:     'Less than your cheapest product — for unlimited sales tracking, staff commissions, and Smart Business Insights.',
-  enterprise: 'Your business now runs on autopilot — every branch, every staff member, every sale tracked from one phone.',
+  enterprise: 'Your business is set up with Enterprise support - every staff member and every sale tracked from one phone.',
 }
 
 const FEATURES = [
