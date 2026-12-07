@@ -1855,7 +1855,7 @@ export default function ShopPage() {
                   <span style={{ color: brand }}>{fmtPrice(cartTotal, shop.currency)}</span>
                 </div>
                 <textarea value={orderNote} onChange={e => setOrderNote(e.target.value.slice(0, 300))} rows={2} aria-label="Note for the shop" placeholder="Note for the shop (delivery area, pickup time...)" style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 12, border: '1.5px solid #D5DEDA', fontSize: 13, fontFamily: 'Nunito,sans-serif', marginBottom: 12, resize: 'none', outline: 'none' }} />
-                <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(buildWhatsAppOrder(cart, shop, bookingUrl, orderNote))}`}
+                <a href={`https://wa.me/${waPhone}?text=${encodeURIComponent(buildWhatsAppOrder(cart, shop, (canBook ? bookingUrl : window.location.origin + '/shop/' + shop.slug), orderNote))}`}
                   target="_blank" rel="noopener noreferrer"
                   style={{ display: 'block', width: '100%', padding: '14px', borderRadius: 14, background: '#25D366', color: '#fff', fontWeight: 800, fontSize: 15, textDecoration: 'none', textAlign: 'center', boxSizing: 'border-box' }}>
                   <Ico n="chat" s={16} c="#fff" /> Order via WhatsApp
