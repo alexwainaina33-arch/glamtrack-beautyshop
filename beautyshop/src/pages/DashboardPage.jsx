@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { generateInsight, buildShareCardData, loadShopBaseline, recordInsightShown, loadSalesAssistant } from '../lib/insightsEngine'
 import { hasRequiredPlan, PLAN_PRICES } from '../lib/planAccess'
 import PlanGuard from '../components/PlanGuard'
+import MoneyPositionCard from '../components/MoneyPositionCard'
 import { useAuth } from '../context/AuthContext'
 import pb, { C } from '../lib/pb'
 import { fmtKES, fmtDate, fmtDateTime, pctChange, r2, paymentName } from '../lib/utils'
@@ -1410,6 +1411,7 @@ export default function DashboardPage() {
         <>
           {activeTab === 'overview' && (
             <>
+              {!isLimited && <MoneyPositionCard shop={shop} />}
               {/* Stat Cards */}
               <div className="stat-grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 24 }}>
                 {statCards.map((s, i) => (

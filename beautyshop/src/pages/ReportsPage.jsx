@@ -221,7 +221,7 @@ export default function ReportsPage() {
         totalExpenses, netProfit, netMargin,
         expByCat, payBreakdown, monthlyTrend,
         salesCount: salesAll.length, undatedCount: allCompleted.filter(x => !rDate(x)).length,
-        returningCount: Object.keys(customerSales).length,
+        returningCount: Object.values(salesAll.reduce((m, s) => { if (s.customer_id) m[s.customer_id] = (m[s.customer_id] || 0) + 1; return m }, {})).filter(n => n > 1).length,
         walkInCount: salesAll.filter(s=>!s.customer_id).length,
         avgCustomerValue: Object.keys(customerSales).length ? Object.values(customerSales).reduce((s,c)=>s+c.total,0)/Object.keys(customerSales).length : 0,
         creditOutstanding: salesAll.filter(s=>s.payment_status==='pending').reduce((s,x)=>s+owed(x,payMap),0),
@@ -433,7 +433,7 @@ export default function ReportsPage() {
       setSrData({
         salesChart,topProducts,peakHours,payBreakdown,revenue,vat:srVat,undatedCount:srUndated,
         salesCount:salesAll.length,
-        returningCount:Object.keys(customerSales).length,
+        returningCount:Object.values(salesAll.reduce((m, s) => { if (s.customer_id) m[s.customer_id] = (m[s.customer_id] || 0) + 1; return m }, {})).filter(n => n > 1).length,
         walkInCount:salesAll.filter(s=>!s.customer_id).length,
         avgCustomerValue:Object.keys(customerSales).length?Object.values(customerSales).reduce((s,c)=>s+c.total,0)/Object.keys(customerSales).length:0,
         creditOutstanding:salesAll.filter(s=>s.payment_status==='pending').reduce((s,x)=>s+owed(x,payMap),0),
@@ -672,9 +672,9 @@ export default function ReportsPage() {
                 {plData.expByCat.length>0 && (
                   <div className="card">
                     <h3 style={{ fontFamily:'Playfair Display,serif', fontSize:16, color:'#3d1020', margin:'0 0 12px' }}>Expense Breakdown</h3>
-                    <ResponsiveContainer width="100%" height={180}>
+                    <ResponsiveContainer width="100%" height={220}>
                       <PieChart>
-                        <Pie data={plData.expByCat} dataKey="total" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({name,percent})=>`${name.split(' ').slice(-1)[0]} ${(percent*100).toFixed(0)}%`} labelLine={false} style={{ fontSize:10 }}>
+                        <Pie data={plData.expByCat} dataKey="total" nameKey="name" cx="50%" cy="50%" outerRadius={65} label={({name,percent})=>`${name.split(' ').slice(-1)[0]} ${(percent*100).toFixed(0)}%`} labelLine={false} style={{ fontSize:10 }}>
                           {plData.expByCat.map((_,i)=><Cell key={i} fill={PIE_COLORS[i%PIE_COLORS.length]}/>)}
                         </Pie>
                         <Tooltip formatter={v=>fmtKES(v)} contentStyle={{ borderRadius:10, fontFamily:'Nunito,sans-serif', fontSize:12 }}/>

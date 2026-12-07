@@ -422,7 +422,7 @@ export default function CustomersPage() {
                       {owe ? (
                         <div>
                           <div style={{ fontWeight: 700, color: '#dc2626' }}>{fmtKES(owe.balance)}</div>
-                          <div style={{ fontSize: 11, color: owe.oldestDays > 30 ? '#dc2626' : '#9b6070' }}>oldest {owe.oldestDays}d</div>
+                          <div style={{ fontSize: 11, color: owe.oldestDays > 30 ? '#dc2626' : '#9b6070' }}>{owe.oldestDays === 0 ? 'today' : `oldest ${owe.oldestDays}d`}</div>
                         </div>
                       ) : <span style={{ color: '#9b6070', fontSize: 12 }}>—</span>}
                     </td>
