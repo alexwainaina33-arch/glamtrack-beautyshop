@@ -92,7 +92,7 @@ function buildWhatsAppOrder(cart, shop, bookingUrl, note) {
   const lines = cart.map(i => `• ${i.name} x${i.qty} — ${fmtPrice(i.price_kes * i.qty, shop.currency)}`)
   const total = cart.reduce((s, i) => s + i.price_kes * i.qty, 0)
   return [
-    `🛍️ *Order from ${shop.name}*`,
+    `*Order from ${shop.name}*`,
     ``,
     ...lines,
     ``,
