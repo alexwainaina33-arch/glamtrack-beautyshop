@@ -488,7 +488,7 @@ export default function ReportsPage() {
         '$autoCancel': false, '$cancelKey': 'lender-lifetime',
       })
       const lenderPay = await loadPayMap(); const lenderExp = loadAllExpenses(); const shopCreated = shop.created ? new Date(shop.created) : new Date()
-      const monthsActive = Math.max(1, Math.round((new Date() - shopCreated) / (1000*60*60*24*30.44)))
+      const monthsActive = Math.max(1, new Set(lifetimeSales.map(s => (String(s.receipt_no || '').match(/-(\d{4})\d{2}-/) || [])[1] || String(s.created || '').slice(0, 7))).size)
       const lifetimeRevenue = lifetimeSales.reduce((s,x) => s+(x.total_kes||0), 0) - lifetimeSales.reduce((s,x) => s+(x.tax_amount_kes||0), 0)
       const avgMonthlyRevenue = lifetimeRevenue / monthsActive
       const pendingSales = lifetimeSales.filter(s => s.payment_status==='pending'||s.payment_status==='partial').filter(s => owed(s,lenderPay)>0)
@@ -562,12 +562,12 @@ export default function ReportsPage() {
     const d=lenderData, calc=calcDSCR(), dv=calc?dscrView(calc.dscr):null
     const lines=[
       `🏦 *Business Credit Summary*`,`*${shop?.name||''}*`,``,
-      `Business Active`,`*${d.monthsActive} months*`,``,
+      `Months With Sales`,`*${d.monthsActive}*`,``,
       `Months with recorded sales`,`*${d.activeMonths} of 6*`,``, `6-Month Total Revenue`,`*${fmtKES(d.totalRevenue6m)}*`,``,
       `Average Monthly Revenue`,`*${fmtKES(d.avgMonthlyRevenue)}*`,``,
       `Average Monthly Net Profit`,`*${fmtKES(d.avgMonthlyNet)}*`,``,
       `Revenue Consistency`,`*${d.profitableMonths}/${d.spanMonths} months profitable${d.spanMonths<3?' (too few months to show a trend)':' ('+d.consistencyScore+'%)'}*`,
-      ...(d.growthRate!==null?[``,`Revenue Growth (6 months)`,`*${d.growthRate>0?'+':''}${d.growthRate}%*`]:[]),
+      ...(d.growthRate!==null&&d.spanMonths>=3?[``,`Revenue Growth (6 months)`,`*${d.growthRate>0?'+':''}${d.growthRate}%*`]:[]),
       ...(dv?[``,`Profit-based indicative DSCR`,`*${dv.text}* (${dv.label})`,`_Illustrative benchmark only. Not a loan approval or guarantee._`]:[]),
       ``,`_Figures are generated from SalesTrack records. Please confirm key figures against M-Pesa or bank statements._`,
       `_Entries are timestamped. Authorised shop users can correct records._`,
@@ -827,7 +827,7 @@ export default function ReportsPage() {
                       </span>
                     </div>
                     <div style={{ fontSize:11, color:'#9b6070', marginTop:6, lineHeight:1.5 }}>
-                      Liabilities = customer deposits not yet delivered, plus stock taken on credit and tagged as such in Inventory. Stock recorded before this feature was added — or not tagged with a funding source — isn't included here, so older stock can show as a difference rather than a true error. Stock is valued at today's levels (PocketBase does not retain historical snapshots), so past dates may also show a small gap. For audited accounts, consult your accountant.
+                      Liabilities = customer deposits not yet delivered, plus stock taken on credit and tagged as such in Inventory. Stock recorded before this feature was added — or not tagged with a funding source — isn't included here, so older stock can show as a difference rather than a true error. Stock is valued at today's levels (SalesTrack does not keep historical stock snapshots), so past dates may also show a small gap. For audited accounts, consult your accountant.
                     </div>
                   </div>
 
@@ -1324,9 +1324,9 @@ export default function ReportsPage() {
                   </div>
                   <div className="stat-grid-4" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:12, marginTop:20 }}>
                     {[
-                      {label:'Months Active',value:`${d.monthsActive}`,sub:'on SalesTrack'},
+                      {label:'Months With Sales',value:`${d.monthsActive}`,sub:'recorded in SalesTrack'},
                       {label:'Lifetime Revenue',value:fmtKES(d.lifetimeRevenue),sub:`${d.lifetimeTx} transactions`},
-                      {label:'Avg Monthly Revenue',value:fmtKES(d.avgMonthlyRevenue),sub:'all-time average'},
+                      {label:'Avg Monthly Revenue',value:fmtKES(d.avgMonthlyRevenue),sub:'per month with sales'},
                       {label:'Avg Monthly Net Profit',value:fmtKES(d.avgMonthlyNet),sub:`over ${d.spanMonths} month${d.spanMonths===1?'':'s'} of sales`},
                     ].map((kpi,i) => (
                       <div key={i} style={{ background:'rgba(255,255,255,0.1)', borderRadius:12, padding:'14px 16px', textAlign:'center' }}>
@@ -1384,10 +1384,10 @@ export default function ReportsPage() {
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:16, flexWrap:'wrap', gap:8 }}>
                     <div>
                       <h2 style={{ fontFamily:'Playfair Display,serif', fontSize:18, color:'#3d1020', margin:'0 0 2px' }}>Revenue & Profit Trend</h2>
-                      <div style={{ fontSize:12, color:'#9b6070' }}>Month-on-month trajectory — a rising trend signals a healthy, growing business</div>
+                      <div style={{ fontSize:12, color:'#9b6070' }}>Month-by-month figures. The current month is still in progress.</div>
                     </div>
                     <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
-                      {d.growthRate!==null&&(<div style={{ textAlign:'center', background:parseFloat(d.growthRate)>=0?'#f0fdf4':'#fff5f5', borderRadius:10, padding:'8px 14px' }}><div style={{ fontFamily:'Playfair Display,serif', fontSize:20, fontWeight:700, color:parseFloat(d.growthRate)>=0?'#059669':'#dc2626' }}>{parseFloat(d.growthRate)>=0?'↑':'↓'} {Math.abs(parseFloat(d.growthRate))}%</div><div style={{ fontSize:11, color:'#9b6070' }}>Revenue growth</div></div>)}
+                      {d.growthRate!==null&&d.spanMonths>=3&&(<div style={{ textAlign:'center', background:parseFloat(d.growthRate)>=0?'#f0fdf4':'#fff5f5', borderRadius:10, padding:'8px 14px' }}><div style={{ fontFamily:'Playfair Display,serif', fontSize:20, fontWeight:700, color:parseFloat(d.growthRate)>=0?'#059669':'#dc2626' }}>{parseFloat(d.growthRate)>=0?'↑':'↓'} {Math.abs(parseFloat(d.growthRate))}%</div><div style={{ fontSize:11, color:'#9b6070' }}>Revenue growth</div></div>)}
                       <div style={{ textAlign:'center', background:d.consistencyScore>=67?'#f0fdf4':d.consistencyScore>=34?'#fefce8':'#fff5f5', borderRadius:10, padding:'8px 14px' }}><div style={{ fontFamily:'Playfair Display,serif', fontSize:20, fontWeight:700, color:d.consistencyScore>=67?'#059669':d.consistencyScore>=34?'#d97706':'#dc2626' }}>{d.profitableMonths}/{d.spanMonths}</div><div style={{ fontSize:11, color:'#9b6070' }}>Profitable months{d.spanMonths<3?' (too few for a trend)':''}</div></div>
                     </div>
                   </div>

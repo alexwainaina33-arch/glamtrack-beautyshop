@@ -83,7 +83,7 @@ export default function MoneyPositionCard({ shop }) {
             <div style={label}>Budgets this month</div>
             {data.alerts.length === 0
               ? <div style={big('#059669')}>{data.budgetCount ? 'On track' : 'None set'}</div>
-              : data.alerts.slice(0, 3).map(a => <div key={a.id} style={{ fontWeight: 700, color: a.pct >= 100 ? '#dc2626' : '#d97706' }}>{a.name}: {a.pct}% used</div>)}
+              : data.alerts.slice(0, 3).map(a => <div key={a.id} style={{ fontWeight: 700, color: a.pct > 100 ? '#dc2626' : '#d97706' }}>{a.name}: {a.pct}% used</div>)}
           </div>
         </div>
       )}
