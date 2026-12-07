@@ -754,7 +754,7 @@ export default function SettingsPage() {
 
           {/* Pro tip */}
           <div style={{ background:'linear-gradient(135deg,#fce8ed,#fdf5f7)', border:'1px solid #f0e4e8', borderRadius:12, padding:'14px 18px', marginTop:16 }}>
-            <div style={{ fontSize:13, fontWeight:700, color:'#8b2550', marginBottom:6 }}>💡 Pro tip — get 3x more bookings</div>
+            <div style={{ fontSize:13, fontWeight:700, color:'#8b2550', marginBottom:6 }}>💡 Pro tip — share your booking link</div>
             <div style={{ fontSize:13, color:'#6b4050', lineHeight:1.6 }}>
               Put your main booking link in your WhatsApp bio and Instagram bio. Then send service-specific links in your WhatsApp broadcasts — "Book your Gel Manicure this weekend 👉 [link]". Customers land straight on that service, skip browsing, and book in under 60 seconds.
             </div>

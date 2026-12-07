@@ -254,7 +254,7 @@ export function generateInsight({ stats, hourData, shop, period, memory }) {
       type_key: 'low_stock_urgent',
       emoji: '📦',
       title: 'Restock urgently — multiple items low',
-      body: `${stats.lowStockCount} products are running low. Stockouts cost 2–3x the reorder cost in lost sales — call your supplier today.`,
+      body: `${stats.lowStockCount} products are running low. Call your supplier today.`,
       type: 'warning',
     })
   } else if ((stats?.lowStockCount === 1 || stats?.lowStockCount === 2) && !wasRecentlyShown('low_stock_reminder')) {

@@ -100,7 +100,7 @@ export default function AnalyticsPage() {
         const we = endOfWeek(ws, { weekStartsOn: 1 })
         const wsStr = format(ws, 'yyyy-MM-dd'), weStr = format(we, 'yyyy-MM-dd')
         const inWeek = sales.filter(s => { const d = saleDate(s); return d && d >= wsStr && d <= weStr })
-        const revenue = inWeek.reduce((a, s) => a + (s.total_kes || 0), 0)
+        const revenue = inWeek.reduce((a, s) => a + (s.total_kes || 0) - (s.tax_amount_kes || 0), 0)
         const cost = inWeek.reduce((a, s) => a + (s.total_cost_kes || 0), 0)
         return { label: format(ws, 'dd MMM'), revenue, grossProfit: revenue - cost }
       })
@@ -108,7 +108,7 @@ export default function AnalyticsPage() {
       const monthlyTrend = monthStarts.map(m => {
         const key = format(m, 'yyyy-MM')
         const inMonth = sales.filter(s => saleDate(s)?.startsWith(key))
-        const revenue = inMonth.reduce((a, s) => a + (s.total_kes || 0), 0)
+        const revenue = inMonth.reduce((a, s) => a + (s.total_kes || 0) - (s.tax_amount_kes || 0), 0)
         const cost = inMonth.reduce((a, s) => a + (s.total_cost_kes || 0), 0)
         return { label: format(m, 'MMM yy'), revenue, grossProfit: revenue - cost }
       })
@@ -196,7 +196,7 @@ export default function AnalyticsPage() {
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
         <div>
           <div className="page-title">Smart Analytics ⚡</div>
-          <div className="page-subtitle">AI-powered insights · Trailing {windowDays} days · Auto reorder detection</div>
+          <div className="page-subtitle">Calculated from your records · Trailing {windowDays} days · Reorder alerts</div>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', gap: 4, background: '#fce8ed', borderRadius: 10, padding: 4 }}>
@@ -293,7 +293,7 @@ export default function AnalyticsPage() {
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.fastMovers.map(p => ({ name: p.name.split(' ').slice(0, 2).join(' '), units: p.unitsSold30, revenue: p.revenue30 }))} barSize={20}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0e4e8" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 9, fill: '#9b6070' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" interval={0} angle={-35} textAnchor="end" height={60} tick={{ fontSize: 9, fill: '#9b6070' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: '#9b6070' }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v, n) => [n === 'units' ? `${v} units` : fmtKES(v), n === 'units' ? 'Units Sold' : 'Revenue']} contentStyle={{ borderRadius: 10, fontFamily: 'Nunito,sans-serif', fontSize: 12 }} />
                 <Bar dataKey="units" radius={[6, 6, 0, 0]}>

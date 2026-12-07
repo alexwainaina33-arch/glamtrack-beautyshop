@@ -4,7 +4,7 @@ import { TrendingUp, ShoppingCart, Package, BarChart3, Users, ChevronRight, Cale
 const FEATURES = [
   { icon: ShoppingCart, label: 'Point of Sale',     desc: 'Tap to sell, barcode scanner, M-Pesa & cash' },
   { icon: Package,      label: 'Inventory',         desc: 'Real-time stock, auto reorder alerts' },
-  { icon: BarChart3,    label: 'Smart Analytics',   desc: 'Fast movers, dead stock, AI insights' },
+  { icon: BarChart3,    label: 'Smart Analytics',   desc: 'Fast movers, dead stock, reorder alerts' },
   { icon: Calendar,     label: 'Appointments',      desc: 'Booking calendar with WhatsApp reminders' },
   { icon: Users,        label: 'Customers & CRM',   desc: 'Loyalty points, birthday tracker' },
   { icon: DollarSign,   label: 'Reports & P&L',     desc: 'Daily profit, expenses, net profit' },
