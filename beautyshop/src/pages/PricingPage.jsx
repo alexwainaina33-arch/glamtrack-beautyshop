@@ -35,7 +35,7 @@ const STARTER_FEATURES = [
 
 const GROWTH_GROUPS = [
   {
-    label: '👥 Staff & Payroll',
+    label: '👥 Staff & Payouts',
     items: [
       'Unlimited staff login accounts',
       'Staff attendance clock in & clock out',
@@ -44,7 +44,7 @@ const GROWTH_GROUPS = [
     ],
   },
   {
-    label: '📅 Bookings & Customer Automation',
+    label: '📅 Bookings & Customer Messages',
     items: [
       'Appointment booking page — public link, no app needed',
       'Multi-service booking cart for customers',
@@ -56,7 +56,7 @@ const GROWTH_GROUPS = [
     ],
   },
   {
-    label: '📊 Business Intelligence & Lending',
+    label: '📊 Business Insights & Reports',
     items: [
       'Daily business insight from your sales data',
       'Revenue trend chart — week & month view',
@@ -193,7 +193,7 @@ export default function PricingPage() {
   const [period, setPeriod]         = useState('monthly')
   const [loading, setLoading]       = useState(null)
   const [mpesaPlan, setMpesaPlan]   = useState(null)
-  const [collapsedGroups, setCollapsedGroups] = useState({ '📊 Business Intelligence & Lending': true })
+  const [collapsedGroups, setCollapsedGroups] = useState({ '📊 Business Insights & Reports': true })
 
   const toggleGroup = (label) => setCollapsedGroups(prev => ({ ...prev, [label]: !prev[label] }))
   const plans = PLANS[period]
@@ -349,7 +349,7 @@ export default function PricingPage() {
                 )}
                 {!isPreselected && plan.highlight && (
                   <div style={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', background: 'linear-gradient(135deg,#c8456a,#8b2550)', color: '#fff', fontSize: 12, fontWeight: 800, padding: '4px 14px', borderRadius: 20, whiteSpace: 'nowrap' }}>
-                    ⭐ Most popular
+                    ⭐ Recommended
                   </div>
                 )}
 
