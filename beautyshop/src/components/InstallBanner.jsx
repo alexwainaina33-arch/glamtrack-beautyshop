@@ -69,7 +69,7 @@ export default function InstallBanner() {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 700, fontSize: 14 }}>Install SalesTrack</div>
         <div style={{ fontSize: 12, opacity: 0.85, marginTop: 1 }}>
-          Add to home screen — works without internet
+          Add to home screen — sell even when offline
         </div>
       </div>
 

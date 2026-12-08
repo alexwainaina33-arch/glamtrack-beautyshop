@@ -20,7 +20,7 @@ const FEATURES = [
   'Unlimited sales tracking',
   'Stock alerts before you run out',
   'Profit reports in seconds',
-  'Works offline on any phone',
+  'Sell offline, sync when you reconnect',
   'Cash, card and recorded M-Pesa sales',
   'WhatsApp summaries daily',
 ]
