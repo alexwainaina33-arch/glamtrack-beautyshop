@@ -1,4 +1,4 @@
-﻿// api/shops/public.js - public, read-only. Returns ONLY the fields the public pages need.
+// api/shops/public.js - public, read-only. Returns ONLY the fields the public pages need.
 const PB_URL = process.env.PB_URL || 'https://fieldtrack-kenya.fly.dev'
 
 const SHOP_FIELDS = ['id', 'collectionId', 'collectionName', 'name', 'slug', 'logo', 'cover_image', 'tagline', 'about_text', 'address', 'phone', 'email', 'website', 'instagram', 'business_type', 'business_hours', 'brand_color', 'currency', 'founded_year', 'public_on_google']
@@ -45,7 +45,7 @@ function pick(rec, fields) {
   return out
 }
 
-const DEMO_SHOP_ID = '4hqmw3q22yxetv2'
+const DEMO_SHOP_ID = 'nn0ssxzq5kl8gtx'
 function toTime(v) { return new Date(String(v).replace(' ', 'T')).getTime() }
 function isLocked(shop) {
   if (shop.id === DEMO_SHOP_ID) return false

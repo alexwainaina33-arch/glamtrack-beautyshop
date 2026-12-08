@@ -8,7 +8,7 @@
 // PocketBase this session (bs_shops record). Bypasses every plan gate forever,
 // regardless of its `plan` or `subscription_status` field values.
 // NEVER match this by email or name — only by this exact immutable id.
-export const DEMO_SHOP_ID = '4hqmw3q22yxetv2'
+export const DEMO_SHOP_ID = 'nn0ssxzq5kl8gtx'
 
 // Tier order — higher number = more access. Add new tiers here only.
 export const PLAN_RANK = {
