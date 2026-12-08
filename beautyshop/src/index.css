@@ -635,3 +635,11 @@ tbody td { padding: 12px 16px; color: #1a1a1f; }
   .pos-cart-items .cart-item { padding: 5px 0; gap: 8px; }
   .pos-subtitle { display: none; }
 }
+
+/* Till: fit the whole till on short laptop screens */
+@media (min-width: 1024px) {
+  .page-header:has(.pos-subtitle) { margin-bottom: 8px; }
+  .page-header:has(.pos-subtitle) .page-title { font-size: 22px; }
+  .page-header:has(.pos-subtitle) button { height: 36px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+  .pos-grid { height: calc(100vh - 76px); margin-bottom: -16px; }
+}
