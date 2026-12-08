@@ -1280,7 +1280,7 @@ export default function ReportsPage() {
           <div className="lender-print-header" style={{ justifyContent:'space-between', alignItems:'center', marginBottom:24, paddingBottom:12, borderBottom:'2px solid #c8456a' }}>
             <div>
               <div style={{ fontFamily:'Playfair Display,serif', fontSize:22, fontWeight:700, color:'#3d1020' }}>{shop?.name}</div>
-              <div style={{ fontSize:12, color:'#9b6070' }}>{shop?.business_type||'Business'} · Business Credit Report</div>
+              <div style={{ fontSize:12, color:'#9b6070' }}>{shop?.business_type||'Business'} · Business Performance Report</div>
             </div>
             <div style={{ textAlign:'right', fontSize:11, color:'#9b6070' }}>
               <div>Generated: {lenderData?.generatedAt}</div>
@@ -1310,7 +1310,7 @@ export default function ReportsPage() {
                 <div className="lender-section card" style={{ marginBottom:20, background:'linear-gradient(135deg,#3d1020,#8b2550)', color:'#fff', borderRadius:16 }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', flexWrap:'wrap', gap:16 }}>
                     <div>
-                      <div style={{ fontSize:11, fontWeight:800, textTransform:'uppercase', letterSpacing:'0.1em', color:'rgba(255,255,255,0.6)', marginBottom:4 }}>Business Credit Report</div>
+                      <div style={{ fontSize:11, fontWeight:800, textTransform:'uppercase', letterSpacing:'0.1em', color:'rgba(255,255,255,0.6)', marginBottom:4 }}>Business Performance Report</div>
                       <div style={{ fontFamily:'Playfair Display,serif', fontSize:28, fontWeight:700, color:'#fff', marginBottom:4 }}>{shop?.name}</div>
                       <div style={{ fontSize:13, color:'rgba(255,255,255,0.7)' }}>{shop?.business_type||'Retail Business'} · {shop?.address||'Kenya'}</div>
                       {shop?.phone&&<div style={{ fontSize:13, color:'rgba(255,255,255,0.7)', marginTop:2 }}>{shop.phone}</div>}
@@ -1395,7 +1395,7 @@ export default function ReportsPage() {
                     <BarChart data={d.monthlyPL.map(m=>({label:m.short,revenue:m.revenue,netProfit:Math.max(0,m.netProfit)}))} barSize={28} isAnimationActive={false}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0e4e8" vertical={false}/>
                       <XAxis dataKey="label" tick={{ fontSize:11, fill:'#9b6070' }} axisLine={false} tickLine={false}/>
-                      <YAxis tick={{ fontSize:11, fill:'#9b6070' }} axisLine={false} tickLine={false} tickFormatter={v=>`${(v/1000).toFixed(0)}k`}/>
+                      <YAxis domain={[min=>Math.min(0,min),'auto']} tick={{ fontSize:11, fill:'#9b6070' }} axisLine={false} tickLine={false} tickFormatter={v=>`${(v/1000).toFixed(0)}k`}/>
                       <Tooltip formatter={v=>fmtKES(v)} contentStyle={{ borderRadius:10, fontFamily:'Nunito,sans-serif', fontSize:12 }}/>
                       <Bar dataKey="revenue" fill="#f0c0ce" radius={[4,4,0,0]} name="Revenue"/>
                       <Bar dataKey="netProfit" fill="#c8456a" radius={[4,4,0,0]} name="Net Profit"/>
@@ -1462,7 +1462,7 @@ export default function ReportsPage() {
                       <div style={{ fontWeight:800, fontSize:14, color:'#fff', marginBottom:6 }}>Data Source and Reliability</div>
                       <div style={{ fontSize:12, color:'rgba(255,255,255,0.65)', lineHeight:1.7 }}>Figures in this report are generated from the business's SalesTrack sales, payment and expense records as at the time shown. They are management information, not audited financial statements, and have not been reconciled to bank or M-Pesa statements. Authorised shop users can correct records, so lenders should independently verify key figures against bank and M-Pesa statements.</div>
                       <div style={{ marginTop:12, display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
-                        {[{label:'Report ID',value:d.reportId},{label:'Generated',value:d.generatedAt},{label:'Business',value:shop?.name},{label:'Data Source',value:'SalesTrack POS - sales, payment and expense records'},{label:'Reporting period',value:d.monthlyPL[0].label+' to '+d.monthlyPL[d.monthlyPL.length-1].label},{label:'Months with recorded sales',value:d.activeMonths+' of '+d.monthlyPL.length},{label:'Transactions in period',value:d.monthlyPL.reduce((s,m)=>s+m.txCount,0)},{label:'Average monthly net profit',value:fmtKES(d.avgMonthlyNet*d.spanMonths)+' over '+d.spanMonths+' month(s), from the first month with sales'},{label:'Completeness',value:'Not verified. Based on recorded transactions only.'},{label:'Reconciled to bank or M-Pesa',value:'No'},...(d.monthlyPL.reduce((s,m)=>s+(m.vat||0),0)>0?[{label:'Output VAT recorded in sales',value:fmtKES(d.monthlyPL.reduce((s,m)=>s+(m.vat||0),0))+' (excluded from the revenue and profit shown)'}]:[])].map((r,i) => (
+                        {[{label:'Report ID',value:d.reportId},{label:'Generated',value:d.generatedAt},{label:'Business',value:shop?.name},{label:'Data Source',value:'SalesTrack POS - sales, payment and expense records'},{label:'Reporting period',value:d.monthlyPL[0].label+' to '+d.monthlyPL[d.monthlyPL.length-1].label},{label:'Months with recorded sales',value:d.activeMonths+' of '+d.monthlyPL.length},{label:'Transactions in period',value:d.monthlyPL.reduce((s,m)=>s+m.txCount,0)},{label:'Average monthly net profit',value:fmtKES(d.avgMonthlyNet)+' over '+d.spanMonths+' month(s), from the first month with sales'},{label:'Completeness',value:'Not verified. Based on recorded transactions only.'},{label:'Reconciled to bank or M-Pesa',value:'No'},...(d.monthlyPL.reduce((s,m)=>s+(m.vat||0),0)>0?[{label:'Output VAT recorded in sales',value:fmtKES(d.monthlyPL.reduce((s,m)=>s+(m.vat||0),0))+' (excluded from the revenue and profit shown)'}]:[])].map((r,i) => (
                           <div key={i} style={{ fontSize:11 }}><span style={{ color:'rgba(255,255,255,0.4)' }}>{r.label}: </span><span style={{ color:'rgba(255,255,255,0.8)', fontWeight:600 }}>{r.value}</span></div>
                         ))}
                       </div>
