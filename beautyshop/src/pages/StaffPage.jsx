@@ -32,7 +32,7 @@ const overlapPaid = (list, staffId, from, to) => list
 const calcCommission = (staff, sales) => {
   if (!staff.commission_type || staff.commission_type === 'none') return 0
   const revenue = sales.reduce((s, x) => s + (x.total_kes || 0), 0)
-  const profit = sales.reduce((s, x) => s + (x.gross_profit_kes || 0), 0)
+  const profit = sales.reduce((s, x) => s + (x.gross_profit_kes || 0) - (x.tax_amount_kes || 0), 0)
   const val = staff.commission_value || 0
   if (staff.commission_type === 'percent_of_sale') return revenue * (val / 100)
   if (staff.commission_type === 'percent_of_profit') return profit * (val / 100)
@@ -331,7 +331,7 @@ export default function StaffPage() {
         staff_id: payoutStaff.id,
         ...payoutForm,
         total_sales_kes: sales.reduce((s, x) => s + x.total_kes, 0),
-        total_profit_kes: sales.reduce((s, x) => s + (x.gross_profit_kes || 0), 0),
+        total_profit_kes: sales.reduce((s, x) => s + (x.gross_profit_kes || 0) - (x.tax_amount_kes || 0), 0),
         status: 'paid',
         paid_date: format(new Date(), 'yyyy-MM-dd'),
         created_by: pb.authStore.model?.id,
@@ -470,7 +470,7 @@ export default function StaffPage() {
               {staff.map(s => {
                 const monthSales = getSalesForStaff(s)
                 const revenue = monthSales.reduce((sum, x) => sum + x.total_kes, 0)
-                const profit = monthSales.reduce((sum, x) => sum + (x.gross_profit_kes || 0), 0)
+                const profit = monthSales.reduce((sum, x) => sum + (x.gross_profit_kes || 0) - (x.tax_amount_kes || 0), 0)
                 const commission = calcCommission(s, monthSales)
                 const paidThisMonth = paidInMonth(s.id)
                 const outstanding = Math.max(0, commission - paidThisMonth)
