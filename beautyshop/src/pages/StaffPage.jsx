@@ -397,7 +397,7 @@ export default function StaffPage() {
     window.open(`https://wa.me/${phone}?text=${msg}`, '_blank')
     toast.success(`🏆 Sent Staff of the Month to ${staffOfTheMonth.name}!`)
   }
-  const totalMonthlyRevenue = allSales.filter(s => { const d = dayOf(s); return !!d && d >= thisMonth.from && d <= thisMonth.to }).reduce((s, x) => s + (x.total_kes || 0), 0)
+  const totalMonthlyRevenue = allSales.filter(s => { const d = dayOf(s); return !!d && d >= thisMonth.from && d <= thisMonth.to }).reduce((s, x) => s + (x.total_kes || 0) - (x.tax_amount_kes || 0), 0)
 
   return (
     <div>
@@ -431,7 +431,7 @@ export default function StaffPage() {
         {[
           { label: 'Active Staff', value: staff.filter(s => s.is_active).length, color: '#c8456a', icon: '👩‍💼' },
           { label: 'Services Offered', value: services.filter(s => s.is_active).length, color: '#3b82f6', icon: '💅' },
-          { label: 'This Month Revenue', value: fmtKES(totalMonthlyRevenue), color: '#059669', icon: '💰' },
+          { label: 'This Month Revenue (excl. VAT)', value: fmtKES(totalMonthlyRevenue), color: '#059669', icon: '💰' },
           { label: 'Commissions Due', value: fmtKES(totalMonthlyCommission), color: '#d97706', icon: '🏆' },
         ].map((s, i) => (
           <div key={i} className="stat-card" style={{ cursor: 'default' }}>
