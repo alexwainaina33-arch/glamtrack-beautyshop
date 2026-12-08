@@ -15,7 +15,7 @@ const PAYSTACK_KEY = import.meta.env.VITE_PAYSTACK_KEY || ''
 const STARTER_FEATURES = [
   '1 owner + 1 cashier login account',
   'Full POS — cash, card & recorded M-Pesa sales',
-  'Offline mode — sells without internet',
+  'Offline selling (tested basic scenario), syncs when you reconnect',
   'Hold & resume multiple sales at once',
   'Barcode scanner & label printing',
   'Inventory tracking & stock levels',
@@ -38,7 +38,6 @@ const GROWTH_GROUPS = [
     label: '👥 Staff & Payroll',
     items: [
       'Unlimited staff login accounts',
-      'Staff commission calculator — % or flat per service',
       'Staff attendance clock in & clock out',
       'Staff leaderboard & monthly sales targets',
       'Payout recording with WhatsApp receipt to staff',
@@ -59,13 +58,10 @@ const GROWTH_GROUPS = [
   {
     label: '📊 Business Intelligence & Lending',
     items: [
-      'Smart daily business insight — personalised to your data',
-      'Dead hours map — know your slow times, fill them',
-      'Business health score — track your shop\'s fitness',
+      'Daily business insight from your sales data',
       'Revenue trend chart — week & month view',
       'Top 10 products by gross profit margin',
       '6-month P&L report for lender conversations',
-      'DSCR calculator, estimate your repayment cover',
       'Accounts receivable aging — track who owes you',
     ],
   },
@@ -90,7 +86,7 @@ const PLAN_DEFS = [
     tagline: 'Everything you need to run your shop from your phone',
     intro: null,
     groups: [{ label: null, items: STARTER_FEATURES }],
-    missing: ['Appointment booking page', 'Staff commissions & attendance', 'Smart business insights', '6-month P&L report'],
+    missing: ['Appointment booking page', 'Staff attendance', 'Smart business insights', '6-month P&L report'],
     price: { monthly: 2999, yearly: 29990 },
     dailyCost: { monthly: 100, yearly: 82 },
     save: { monthly: null, yearly: '2 months free — save KES 5,998' },
