@@ -285,6 +285,19 @@ section[id]{scroll-margin-top:72px}
 @media(max-width:420px){
   .customer-capability-list{grid-template-columns:1fr}
 }
+/* Hero: fit headline and buttons on the first screen */
+@media(min-width:821px){
+  .hero h1{font-size:clamp(36px,3.8vw,50px);line-height:1}
+}
+@media(max-width:820px){
+  .hero h1{font-size:clamp(32px,9vw,52px);line-height:1.02}
+  .wa-float{padding:14px}
+  .wa-float span{display:none}
+}
+/* Report cards: show whole image */
+@media(min-width:821px){
+  .proof-trio-card img{height:440px;object-fit:contain}
+}
 </style>
 </head>
 <body>
@@ -324,7 +337,7 @@ section[id]{scroll-margin-top:72px}
     </div>
     <div class="hero-screen">
       <img src="/marketing/dashboard-real.png" alt="SalesTrack dashboard showing revenue, gross profit, expenses and net profit" fetchpriority="high" decoding="async">
-      <div class="hero-note">Real demo data &middot; Sales &rarr; Stock &rarr; Expenses &rarr; Profit</div>
+      <div class="hero-note">Demo store, sample data &middot; Sales &rarr; Stock &rarr; Expenses &rarr; Profit</div>
     </div>
   </div>
   <div class="commercial-strip" aria-label="SalesTrack core business capabilities">
@@ -339,10 +352,10 @@ section[id]{scroll-margin-top:72px}
   <div class="wrap">
     <div class="intro">
       <div>
-        <div class="eyebrow">Real product. Real demo data.</div>
+        <div class="eyebrow">Real product. Sample data.</div>
         <h2 class="title">Make the sale without losing the business story.</h2>
       </div>
-      <p class="copy">This is the actual SalesTrack POS, shown with a populated demo business &mdash; not a marketing mockup.</p>
+      <p class="copy">This is the SalesTrack POS, shown with a demo store and sample data.</p>
     </div>
     <div class="screen-card"><img src="/marketing/pos-real.png" alt="SalesTrack POS with populated cart" loading="lazy" decoding="async"></div>
   </div>
@@ -357,12 +370,12 @@ section[id]{scroll-margin-top:72px}
     </div>
     <div>
       <div class="ledger">
-        <div class="metric"><small>Revenue</small><strong>KES 6,050</strong></div>
-        <div class="metric"><small>Gross profit</small><strong>KES 3,840</strong></div>
-        <div class="metric"><small>Expenses</small><strong>KES 2,000</strong></div>
-        <div class="metric"><small>Net profit</small><strong>KES 1,840</strong></div>
+        <div class="metric"><small>Revenue</small><strong>KES 29,145</strong></div>
+        <div class="metric"><small>Gross profit</small><strong>KES 8,167</strong></div>
+        <div class="metric"><small>Expenses</small><strong>KES 6,500</strong></div>
+        <div class="metric"><small>Net profit</small><strong>KES 1,667</strong></div>
       </div>
-      <div class="ledger-note">Figures from the SalesTrack demo business.</div>
+      <div class="ledger-note">Demo store, sample data, 1 Nov to 7 Dec 2026. Revenue excludes VAT.</div>
     </div>
   </div>
 </section>
@@ -410,7 +423,7 @@ section[id]{scroll-margin-top:72px}
 
       <article class="proof-trio-card">
         <div class="proof-trio-copy">
-          <div class="eyebrow">Business evidence</div>
+          <div class="eyebrow">Business evidence &middot; Growth plan</div>
           <h3>The same records can support a lender conversation.</h3>
           <p>Turn consistent operating records into a structured view of business performance when stronger evidence matters.</p>
         </div>
