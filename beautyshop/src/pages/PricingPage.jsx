@@ -77,7 +77,7 @@ const ENTERPRISE_GROUPS = [
   {
     label: '🤝 White-Glove Service',
     items: [
-      'Dedicated account manager',
+      'Founder-led support',
       'Hands-on onboarding & staff training session',
       'Custom reports built on request',
       'Priority phone & WhatsApp support (fastest SLA)',
@@ -101,7 +101,7 @@ const PLAN_DEFS = [
     tagline: 'For shops with staff, bookings and bigger ambitions',
     intro: 'Everything in Starter, plus:',
     groups: GROWTH_GROUPS,
-    missing: ['Dedicated account manager'],
+    missing: ['Founder-led support'],
     price: { monthly: 4999, yearly: 49990 },
     dailyCost: { monthly: 167, yearly: 137 },
     save: { monthly: null, yearly: '2 months free — save KES 9,998' },
