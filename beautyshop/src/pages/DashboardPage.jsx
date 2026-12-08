@@ -1,7 +1,7 @@
 // DASH-FIX-2026-11-08: sales are read by their real created date (server-side, newest first) instead of the receipt number
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { generateInsight, buildShareCardData, loadShopBaseline, recordInsightShown, loadSalesAssistant } from '../lib/insightsEngine'
-import { hasRequiredPlan, PLAN_PRICES } from '../lib/planAccess'
+import { hasRequiredPlan, PLAN_PRICES, DEMO_SHOP_ID } from '../lib/planAccess'
 import PlanGuard from '../components/PlanGuard'
 import MoneyPositionCard from '../components/MoneyPositionCard'
 import { useAuth } from '../context/AuthContext'
@@ -1061,6 +1061,7 @@ export default function DashboardPage() {
   const [summarising, setSummarising] = useState(false)
 
   const loadSeq = useRef(0)
+  const demoDefaulted = useRef(false)
   const todayStr = format(new Date(), 'yyyy-MM-dd')
   const [customDraft, setCustomDraft] = useState({ from: format(startOfMonth(new Date()), 'yyyy-MM-dd'), to: todayStr })
   const [customRange, setCustomRange] = useState(null) // applied range: { from, to } as yyyy-MM-dd
@@ -1068,6 +1069,16 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!shop) return
+    // Demo store only: open on its sample-data range, not on an empty today.
+    if (shop.id === DEMO_SHOP_ID && !demoDefaulted.current) {
+      demoDefaulted.current = true
+      const range = { from: '2026-11-01', to: todayStr }
+      setCustomDraft(range)
+      setCustomRange(range)
+      setShowCustom(true)
+      setPeriod('custom')
+      return
+    }
     if (period === 'custom' && !customRange) return
     loadAll()
   }, [shop, period, customRange])
@@ -1377,7 +1388,7 @@ export default function DashboardPage() {
         </div>
       )}
       <TomorrowsBanner shop={shop} onViewAppointments={() => { navigate('/app/appointments'); toast.success('Pre-filtered to tomorrow — hit Remind All!') }} />
-      {showChecklist && shop && !isLimited && !checklistHidden(shop) && <OnboardingChecklist shop={shop} onDismiss={() => { try { localStorage.setItem('checklist_dismissed_' + shop.id, '1') } catch (e) {} setShowChecklist(false) }} />}
+      {showChecklist && shop && !isLimited && shop.id !== DEMO_SHOP_ID && !checklistHidden(shop) && <OnboardingChecklist shop={shop} onDismiss={() => { try { localStorage.setItem('checklist_dismissed_' + shop.id, '1') } catch (e) {} setShowChecklist(false) }} />}
 
       {/* Tab nav */}
       <div className="tab-nav" role="tablist" aria-label="Dashboard sections" style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
