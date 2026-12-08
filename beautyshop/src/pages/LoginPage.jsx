@@ -547,8 +547,6 @@ export default function LoginPage() {
 
   // ── DEMO LOGIN
   const handleDemoLogin = async () => {
-    // Without ?demo=1, send people to the landing page's validated lead form
-    if (!cameFromLandingPage) { window.location.href = '/#try-demo'; return }
     setLoading(true)
     try {
       await login('demo@salestrack.co.ke', 'demo123456')
@@ -725,7 +723,7 @@ export default function LoginPage() {
             <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.12)' }} />
           </div>
 
-          {/* Without ?demo=1 this sends people to the landing page's lead form */}
+          {/* Signs straight into the demo store */}
           <button type="button" onClick={handleDemoLogin} disabled={loading} style={{
             width: '100%', padding: '11px', borderRadius: 11, border: '1.5px solid rgba(230,184,0,0.4)', minHeight: 46,
             background: 'rgba(230,184,0,0.08)', color: T.gold, fontWeight: 700, fontSize: 14,
