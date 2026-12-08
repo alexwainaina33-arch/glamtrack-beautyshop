@@ -280,37 +280,47 @@ useEffect(() => { const el = cartListRef.current; if (el) el.scrollTop = el.scro
             change_given:     s.change_given || 0,
             notes:            s.notes || '',
           }
-          const sale = await pb.collection(C.SALES).create(salePayload)
+          // Safe retry: reuse the sale if this receipt was already saved, then add only the missing items and stock moves
+          let sale = null
+          let didWork = 0
+          try { sale = await pb.collection(C.SALES).getFirstListItem(`receipt_no="${s.receipt_no}"`, { '$autoCancel': false, '$cancelKey': `sync-find-${s.id}` }) }
+          catch (findErr) { if (findErr?.status !== 404) throw findErr }
+          if (!sale) { sale = await pb.collection(C.SALES).create(salePayload); didWork++ }
           const items = s.items || []
-          await Promise.all(items.map((item, idx) =>
+          const haveItems = await pb.collection(C.SALE_ITEMS).getFullList({ filter: `sale_id="${sale.id}"`, '$autoCancel': false, '$cancelKey': `sync-have-${s.id}` })
+          const leftItems = haveItems.map(r => r.product_id)
+          const missingItems = items.filter(item => { const k = leftItems.indexOf(item.id); if (k >= 0) { leftItems.splice(k, 1); return false } return true })
+          didWork += missingItems.length
+          await allDone(missingItems.map((item, idx) =>
             pb.collection(C.SALE_ITEMS).create({
               sale_id: sale.id, ...vatFields(item), product_id: item.id, product_name: item.name,
               qty: item.qty, unit_price_kes: item.unit_price, unit_cost_kes: item.cost_price_kes || 0,
               total_kes: item.unit_price * item.qty,
             }, { '$autoCancel': false, '$cancelKey': `sync-item-${s.id}-${idx}` })
           ))
+          const haveMoves = await pb.collection(C.INV_MOVEMENTS).getFullList({ filter: `reference="${s.receipt_no}"&&type="sale"`, '$autoCancel': false, '$cancelKey': `sync-moves-${s.id}` })
+          const leftMoves = haveMoves.map(r => r.product_id)
           for (const item of items) {
             if (!item.track_inventory) continue
-            try {
-              if (item.variant_id) {
-                const currentVariant = await pb.collection(C.PRODUCT_VARIANTS).getOne(item.variant_id, { '$autoCancel': false, '$cancelKey': `sync-variant-fetch-${item.variant_id}` })
-                const nq = r2(Math.max(0, (currentVariant.stock_qty || 0) - item.qty))
-                await pb.collection(C.PRODUCT_VARIANTS).update(item.variant_id, { stock_qty: nq }, { '$autoCancel': false, '$cancelKey': `sync-variant-stock-${item.variant_id}` })
-                const siblings = await pb.collection(C.PRODUCT_VARIANTS).getFullList({ filter: `product_id="${item.id}"`, '$autoCancel': false, '$cancelKey': `sync-siblings-${item.id}` })
-                const total = siblings.reduce((sum, v) => sum + (v.id === item.variant_id ? nq : (v.stock_qty || 0)), 0)
-                await pb.collection(C.PRODUCTS).update(item.id, { stock_qty: total }, { '$autoCancel': false, '$cancelKey': `sync-parent-stock-${item.id}` })
-                await pb.collection(C.INV_MOVEMENTS).create({ shop_id: s.shop_id, product_id: item.id, type: 'sale', qty: -item.qty, before_qty: currentVariant.stock_qty, after_qty: nq, reference: s.receipt_no, created_by: s.served_by || null }, { '$autoCancel': false, '$cancelKey': `sync-inv-${item.variant_id}-${Date.now()}` })
-              } else {
-                const currentProduct = await pb.collection(C.PRODUCTS).getOne(item.id, { '$autoCancel': false, '$cancelKey': `sync-product-fetch-${item.id}` })
-                const nq = r2(Math.max(0, (currentProduct.stock_qty || 0) - item.qty))
-                await pb.collection(C.PRODUCTS).update(item.id, { stock_qty: nq }, { '$autoCancel': false, '$cancelKey': `sync-stock-${item.id}` })
-                await pb.collection(C.INV_MOVEMENTS).create({ shop_id: s.shop_id, product_id: item.id, type: 'sale', qty: -item.qty, before_qty: currentProduct.stock_qty, after_qty: nq, reference: s.receipt_no, created_by: s.served_by || null }, { '$autoCancel': false, '$cancelKey': `sync-inv-${item.id}-${Date.now()}` })
-              }
-            } catch (stockErr) {
-              console.error('Stock deduction failed during sync for item', item.id, stockErr?.message)
+            const mk = leftMoves.indexOf(item.id)
+            if (mk >= 0) { leftMoves.splice(mk, 1); continue }
+            if (item.variant_id) {
+              const currentVariant = await pb.collection(C.PRODUCT_VARIANTS).getOne(item.variant_id, { '$autoCancel': false, '$cancelKey': `sync-variant-fetch-${item.variant_id}` })
+              const nq = r2(Math.max(0, (currentVariant.stock_qty || 0) - item.qty))
+              await pb.collection(C.PRODUCT_VARIANTS).update(item.variant_id, { stock_qty: nq }, { '$autoCancel': false, '$cancelKey': `sync-variant-stock-${item.variant_id}` })
+              const siblings = await pb.collection(C.PRODUCT_VARIANTS).getFullList({ filter: `product_id="${item.id}"`, '$autoCancel': false, '$cancelKey': `sync-siblings-${item.id}` })
+              const total = siblings.reduce((sum, v) => sum + (v.id === item.variant_id ? nq : (v.stock_qty || 0)), 0)
+              await pb.collection(C.PRODUCTS).update(item.id, { stock_qty: total }, { '$autoCancel': false, '$cancelKey': `sync-parent-stock-${item.id}` })
+              await pb.collection(C.INV_MOVEMENTS).create({ shop_id: s.shop_id, product_id: item.id, type: 'sale', qty: -item.qty, before_qty: currentVariant.stock_qty, after_qty: nq, reference: s.receipt_no, created_by: s.served_by || null }, { '$autoCancel': false, '$cancelKey': `sync-inv-${item.variant_id}-${Date.now()}` })
+            } else {
+              const currentProduct = await pb.collection(C.PRODUCTS).getOne(item.id, { '$autoCancel': false, '$cancelKey': `sync-product-fetch-${item.id}` })
+              const nq = r2(Math.max(0, (currentProduct.stock_qty || 0) - item.qty))
+              await pb.collection(C.PRODUCTS).update(item.id, { stock_qty: nq }, { '$autoCancel': false, '$cancelKey': `sync-stock-${item.id}` })
+              await pb.collection(C.INV_MOVEMENTS).create({ shop_id: s.shop_id, product_id: item.id, type: 'sale', qty: -item.qty, before_qty: currentProduct.stock_qty, after_qty: nq, reference: s.receipt_no, created_by: s.served_by || null }, { '$autoCancel': false, '$cancelKey': `sync-inv-${item.id}-${Date.now()}` })
             }
+            didWork++
           }
-          if (s.customer_id) {
+          if (s.customer_id && didWork > 0) {
             try {
               const cu = await pb.collection(C.CUSTOMERS).getOne(s.customer_id, { '$autoCancel': false, '$cancelKey': 'sync-cust-' + s.id })
               await pb.collection(C.CUSTOMERS).update(s.customer_id, { total_spent_kes: (cu.total_spent_kes || 0) + (s.total_kes || 0), visit_count: (cu.visit_count || 0) + 1, loyalty_points: Math.max(0, (cu.loyalty_points || 0) - (s.points_redeemed || 0)) + (s.points_earned || 0) })
@@ -321,11 +331,7 @@ useEffect(() => { const el = cartListRef.current; if (el) el.scrollTop = el.scro
         } catch (err) {
           const fieldErrors = err?.data?.data || {}
 
-          if (fieldErrors?.receipt_no?.code === 'validation_not_unique') {
-            await markSynced(s.id)
-            synced++
-            console.log('Sale already synced, clearing:', s.receipt_no)
-          } else {
+          {
             console.error('Sync failed for sale', s.id, err?.message)
             failed++
             const errMsg = err?.data?.data ? JSON.stringify(err.data.data) : ''
