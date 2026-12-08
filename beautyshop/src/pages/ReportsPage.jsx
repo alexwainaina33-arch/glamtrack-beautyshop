@@ -1392,7 +1392,7 @@ export default function ReportsPage() {
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={d.monthlyPL.map(m=>({label:m.short,revenue:m.revenue,netProfit:Math.max(0,m.netProfit)}))} barSize={28} isAnimationActive={false}>
+                    <BarChart data={d.monthlyPL.map(m=>({label:m.short,revenue:m.revenue,netProfit:m.netProfit}))} barSize={28} isAnimationActive={false}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0e4e8" vertical={false}/>
                       <XAxis dataKey="label" tick={{ fontSize:11, fill:'#9b6070' }} axisLine={false} tickLine={false}/>
                       <YAxis domain={[min=>Math.min(0,min),'auto']} tick={{ fontSize:11, fill:'#9b6070' }} axisLine={false} tickLine={false} tickFormatter={v=>`${(v/1000).toFixed(0)}k`}/>
