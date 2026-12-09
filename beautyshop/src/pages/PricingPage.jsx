@@ -51,7 +51,7 @@ const GROWTH_GROUPS = [
       'WhatsApp appointment reminders, ready for you to send',
       'WhatsApp message to staff on booking or reassignment, ready to send',
       'Printable QR business card (scan-to-book)',
-      'WhatsApp auto-reply script generator',
+      'WhatsApp away-message script generator',
       'Daily branded share card for WhatsApp Status',
     ],
   },

@@ -11,8 +11,8 @@ const PLAN_DAILY_COSTS = {
 }
 
 const PLAN_MESSAGES = {
-  starter:    'Less than a loaf of bread — for your entire business records, stock alerts, and daily profit reports.',
-  growth:     'Less than your cheapest product — for unlimited sales tracking, staff commissions, and Smart Business Insights.',
+  starter:    'Your entire business records, stock alerts and profit reports in one place.',
+  growth:     'Sales tracking, staff records and Smart Business Insights in one place.',
   enterprise: 'Your business is set up with Enterprise support - every staff member and every sale tracked from one phone.',
 }
 
@@ -22,7 +22,7 @@ const FEATURES = [
   'Profit reports in seconds',
   'Sell offline, sync when you reconnect',
   'Cash, card and recorded M-Pesa sales',
-  'WhatsApp summaries daily',
+  'WhatsApp daily summary, ready to share',
 ]
 
 function MomentumReceipt({ shop, planName, planPeriod }) {
