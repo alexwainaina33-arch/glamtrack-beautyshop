@@ -4,7 +4,7 @@ import pb, { C } from '../lib/pb'
 import { fmtKES, r2 } from '../lib/utils'
 import { subDays, subWeeks, subMonths, format, eachWeekOfInterval, endOfWeek, eachMonthOfInterval } from 'date-fns'
 import { AlertCircle, Zap, Download } from 'lucide-react'
-import { ResponsiveContainer, Tooltip, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Cell } from 'recharts'
+import { ResponsiveContainer, Tooltip, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Cell, Legend } from 'recharts'
 import toast from 'react-hot-toast'
 
 export default function AnalyticsPage() {
@@ -278,6 +278,7 @@ export default function AnalyticsPage() {
             <Tooltip formatter={(v) => fmtKES(v)} contentStyle={{ borderRadius: 10, fontFamily: 'Nunito,sans-serif', fontSize: 12 }} />
             <Line type="monotone" dataKey="revenue" stroke="#c8456a" strokeWidth={2} dot={{ r: 3 }} name="Revenue" />
             <Line type="monotone" dataKey="grossProfit" stroke="#059669" strokeWidth={2} dot={{ r: 3 }} name="Gross Profit" />
+<Legend wrapperStyle={{ fontSize: 12 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>

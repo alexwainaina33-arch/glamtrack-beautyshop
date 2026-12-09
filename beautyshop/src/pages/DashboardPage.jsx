@@ -1346,7 +1346,7 @@ export default function DashboardPage() {
 
   const DASHBOARD_TABS = isLimited
     ? [{ key: 'overview', label: '📊 Overview' }, { key: 'account', label: '⚙️ Account' }]
-    : [{ key: 'overview', label: '📊 Overview' }, { key: 'insights', label: '✨ Insights' }, { key: 'account', label: '⚙️ Account' }]
+    : [{ key: 'overview', label: '📊 Overview' }, { key: 'insights', label: '✨ Insights' }, { key: 'account', label: '⚙️ Account' }].filter(t => !(shop && shop.id === DEMO_SHOP_ID && t.key === 'insights'))
 
   const periodName = period === 'today' ? 'today' : period === '7d' ? 'the last 7 days' : period === 'custom' ? customLabel : 'this month'
 
@@ -1578,8 +1578,8 @@ export default function DashboardPage() {
 
           {activeTab === 'account' && (
             <>
-              <SubscriptionPaybackDay shop={shop} avgDailyRevenue={avgDailyRevenue} />
-              <EmailVerificationBanner />
+              {!(shop && shop.id === DEMO_SHOP_ID) && <SubscriptionPaybackDay shop={shop} avgDailyRevenue={avgDailyRevenue} />}
+              {!(shop && shop.id === DEMO_SHOP_ID) && <EmailVerificationBanner />}
               {!isLimited && <FeedbackPromptBanner shop={shop} hasSales={hasLifetimeSales} />}
             </>
           )}
