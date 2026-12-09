@@ -516,7 +516,7 @@ export default function ProductsPage() {
           <div className="page-title">Products 📦</div>
           {!canEdit && <div style={{ fontSize:12, color:'#b45309', marginBottom:4 }}>View only. Ask the owner or a manager to change products.</div>}
           {products.length >= 500 && <div style={{ fontSize:12, color:'#b45309', marginBottom:4 }}>Showing the first 500 products only. Search, margin and import checks may miss the rest.</div>}
-          <div className="page-subtitle">{products.length} products · {categories.length} categories</div>
+          <div className="page-subtitle">{products.filter(p => p.status !== 'archived').length} products · {categories.length} categories</div>
         </div>
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
           {canEdit && <button className="btn-secondary" onClick={() => { setShowBulk(true); setBulkStep(1) }}><Upload size={15}/> Bulk Import</button>}

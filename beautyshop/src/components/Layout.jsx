@@ -8,8 +8,9 @@ import {
   Tag, DollarSign, Calendar, UserCheck, Menu, X, MoreHorizontal, Star, Images
 } from 'lucide-react'
 import RenewalRegretCard from './RenewalRegretCard'
+import { DEMO_SHOP_ID } from '../lib/planAccess'
 
-const NAV = (lapsedCount, reviewsPending, role) => {
+const NAV = (lapsedCount, reviewsPending, role, isDemo) => {
   const all = [
     { section: 'SELL', roles: ['owner','manager','cashier','viewer'], items: [
       { to: '/app/dashboard',    icon: LayoutDashboard, label: 'Dashboard',           roles: ['owner','manager','viewer'] },
@@ -41,7 +42,7 @@ const NAV = (lapsedCount, reviewsPending, role) => {
   return all
     .map(section => ({
       ...section,
-      items: section.items.filter(item => item.roles.includes(role))
+      items: section.items.filter(item => item.roles.includes(role) && !(isDemo && ['/app/appointments','/app/staff','/app/labels'].includes(item.to)))
     }))
     .filter(section => section.items.length > 0)
 }
@@ -116,7 +117,7 @@ export default function Layout() {
     { to: '/app/sales',        icon: Receipt,         label: 'Sales',    roles: ['owner','manager','cashier','viewer'] },
     { to: '/app/customers',    icon: Users,           label: 'Customers',roles: ['owner','manager','cashier','viewer'] },
     { to: '/app/appointments', icon: Calendar,        label: 'Bookings', roles: ['owner','manager','cashier','viewer'] },
-  ].filter(item => item.roles.includes(role))
+  ].filter(item => item.roles.includes(role) && !(shop?.id === DEMO_SHOP_ID && item.to === '/app/appointments'))
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: '#f8f6f2' }}>
@@ -228,7 +229,7 @@ export default function Layout() {
 
         {/* Nav */}
         <nav style={{ flex: 1, padding: '8px 0', overflowY: 'auto' }}>
-          {NAV(lapsedCount, reviewsPending, role).map(({ section, items }) => (
+          {NAV(lapsedCount, reviewsPending, role, shop?.id === DEMO_SHOP_ID).map(({ section, items }) => (
             <div key={section}>
               <div style={{ fontSize: 8, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#f7c5d033', padding: '10px 18px 4px' }}>
                 {section}
