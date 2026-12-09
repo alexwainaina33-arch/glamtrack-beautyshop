@@ -22,7 +22,7 @@ const STARTER_FEATURES = [
   'Low stock WhatsApp messages, ready to send (per item or all)',
   'Expense tracking with photo receipt capture',
   'Customer profiles & loyalty points system',
-  'Digital receipts sent via WhatsApp',
+  'Digital receipts shared via WhatsApp',
   'Free public shop website (shop page & catalogue)',
   'Daily, weekly & monthly sales reports',
   'Gross profit shown on every single sale',
@@ -453,7 +453,7 @@ export default function PricingPage() {
         )}
 
         <p style={{ textAlign: 'center', color: T.muted, fontSize: 13, margin: 0 }}>
-          All plans include digital receipts and offline selling.
+          All plans include digital receipts and offline selling (tested basic scenario).
         </p>
         <nav aria-label="Other pages" style={{ textAlign: 'center', marginTop: 8, display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button type="button" onClick={() => navigate('/login')} style={navBtn}>← Back to login</button>
