@@ -124,13 +124,15 @@ section[id]{scroll-margin-top:72px}
 
 /* Proof trio */
 .proof-trio-intro,.customer-commerce-head{display:grid;grid-template-columns:1fr .72fr;gap:40px;align-items:end;margin-bottom:32px}
-.proof-trio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.proof-trio-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 .proof-trio-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 14px 34px rgba(48,15,26,.07)}
 .proof-trio-copy h3{font:800 30px/1.04 var(--serif);letter-spacing:-.035em;margin:0 0 10px}
 .proof-trio-copy p{min-height:66px;margin:0 0 16px;color:var(--muted);font-size:14px}
 .proof-trio-card img{width:100%;height:250px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:12px;background:#fff}
 .proof-trio-card ul{margin:17px 0 0;padding-left:19px;color:#554249;font-size:13px}
 .proof-trio-card li{margin:6px 0}
+.proof-trio-card:has(img[src*="lender-pack"]){grid-column:1/-1}
+.proof-trio-card img[src*="lender-pack"]{height:auto;object-fit:contain}
 
 /* Mid-page CTA */
 .cta-band{background:#fff;border-block:1px solid var(--line)}
@@ -357,7 +359,7 @@ section[id]{scroll-margin-top:72px}
       </div>
       <p class="copy">This is the SalesTrack POS, shown with a demo store and sample data.</p>
     </div>
-    <div class="screen-card"><img src="/marketing/pos-real.png" alt="SalesTrack POS with populated cart" loading="lazy" decoding="async"></div>
+    <div class="screen-card"><img src="/marketing/pos-real.png" alt="SalesTrack point of sale screen showing products and an empty cart" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -370,12 +372,12 @@ section[id]{scroll-margin-top:72px}
     </div>
     <div>
       <div class="ledger">
-        <div class="metric"><small>Revenue</small><strong>KES 29,145</strong></div>
-        <div class="metric"><small>Gross profit</small><strong>KES 8,167</strong></div>
+        <div class="metric"><small>Revenue</small><strong>KES 29,265</strong></div>
+        <div class="metric"><small>Gross profit</small><strong>KES 8,202</strong></div>
         <div class="metric"><small>Expenses</small><strong>KES 6,500</strong></div>
-        <div class="metric"><small>Net profit</small><strong>KES 1,667</strong></div>
+        <div class="metric"><small>Net profit</small><strong>KES 1,702</strong></div>
       </div>
-      <div class="ledger-note">Demo store, sample data, 1 Nov to 7 Dec 2026. Revenue excludes VAT.</div>
+      <div class="ledger-note">Demo store, sample data, 1 Nov to 8 Dec 2026. Revenue excludes VAT.</div>
     </div>
   </div>
 </section>
