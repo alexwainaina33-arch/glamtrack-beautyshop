@@ -1,332 +1,72 @@
 # SalesTrack
 
-### Run your business from your phone.
+**More than a till. A clearer picture of your business.**
 
-**SalesTrack** is a mobile-first point-of-sale and business management platform built for small and growing businesses. It brings sales, inventory, customers, staff, appointments, financial reporting and customer engagement into one application.
+SalesTrack is a web-based point of sale and bookkeeping app for small retail shops in Kenya. It records sales, stock, customer credit, supplier bills and expenses, then produces profit and loss, financial position and cash flow statements from those same records.
 
-Built in Kenya, SalesTrack is designed around the realities of businesses that depend on smartphones, operate with limited resources and sometimes have unreliable internet connectivity.
+- **Live:** https://salestrack.tech
+- **Try it without signing up:** https://salestrack.tech/login?demo=1 (sample data, manager login)
 
-**Live application:** https://getsalestrack.vercel.app
+The demo is a sample store. Its figures are sample data, not a real business, and are not audited.
 
-**Try the demo:** https://getsalestrack.vercel.app/login
+## What it does
 
----
+- **Point of sale:** cash, M-Pesa, card, split payments, pay later, hold and resume a sale. M-Pesa is recorded as a payment method (there is no STK push).
+- **Stock:** products, stock levels, stock valuation at cost and at retail.
+- **Money owed:** credit sales with customer balances and ageing, supplier balances with recorded payments.
+- **Expenses:** by category, with monthly budgets and a month-end projection. Budgets warn the owner; they do not stop spending.
+- **Statements:** profit or loss, financial position and cash flows, all calculated from one shared module (`beautyshop/src/lib/financials.js`) so the figures agree with each other. They are generated from till records. They are not audited and not reconciled to bank or M-Pesa statements. Owner's capital is entered by the owner.
+- **Analytics:** profit and margin by product and category.
+- **Public shop page:** a shareable page for each business.
+- **Offline:** sales can be queued on the device and synced when the connection returns. Tested for one basic offline sale only; not proven across all devices and conditions.
+- **WhatsApp:** receipts, price lists and supplier orders open WhatsApp with a ready message. The person presses send. Nothing is sent automatically.
 
-## The problem we're solving
+## What it does not do
 
-Many small businesses still manage their operations using notebooks, spreadsheets and disconnected applications.
+- No M-Pesa STK push, no bank integration, no official WhatsApp Business API.
+- No automatic submission of invoices to KRA eTIMS.
+- No AI features. Reports are rule-based calculations on recorded data.
+- The lender summary is management information. Any ratio in it is illustrative. It is not an approval, a credit score or a guarantee.
 
-Business owners need more than a way to record sales. They need to understand their stock, expenses, customers, staff performance and actual financial position.
+## Status
 
-SalesTrack brings these operations together so business owners can manage their businesses and make better decisions from their phones.
+Live, with two paying small businesses. Early stage. Built and maintained by one developer, using AI coding assistants for parts of the code.
 
-## What makes SalesTrack different
+SalesTrack grew out of GlamTrack, an earlier product for beauty shops. The repository name still reflects that.
 
-SalesTrack is not just a cash register. It combines a POS, inventory system, customer management, staff tools, public business website, appointment booking and financial reporting.
+| Plan | Monthly |
+|---|---:|
+| Starter | KES 2,999 |
+| Growth | KES 4,999 |
+| Enterprise | KES 6,999 |
 
-### 1. Point of Sale and sales management
+A 7-day free trial needs no payment card.
 
-- Record cash, card and M-Pesa sales.
-- Hold and resume multiple sales.
-- Handle product variants.
-- Calculate gross profit on individual sales.
-- Generate digital receipts.
-- View sales history and transaction details.
-- Process sales refunds.
-- Filter and review sales by date.
-- Support barcode and product-code workflows.
-- Reconcile cash and review payment collections.
+## Stack
 
-### 2. Inventory and product management
+React 18, Vite, PocketBase (hosted on Fly.io), Vercel serverless functions, Dexie (IndexedDB) for the offline queue, Workbox (PWA).
 
-- Manage products, categories and product information.
-- Track stock quantities and stock movements.
-- Monitor inventory levels and low-stock items.
-- Manage product variants.
-- Maintain supplier information.
-- Track stock valuation.
-- Generate and print barcode and QR-based product labels.
-- Support barcode/SKU-based product identification.
-- Monitor stock movement and purchasing information.
+## Where to look in the code
 
-### 3. Financial management and reporting
-
-SalesTrack provides business owners with financial visibility beyond daily sales totals.
-
-- Profit and Loss reporting.
-- Balance Sheet calculations.
-- Cash Flow Statement calculations.
-- Expense management.
-- Cash reconciliation.
-- Gross profit reporting.
-- Inventory valuation.
-- Accounts receivable ageing.
-- Sales and financial summaries.
-- CSV exports for sales and customer information.
-
-The financial reporting engine uses a shared financial calculation module for its core statements.
-
-### 4. Lender-ready business information
-
-SalesTrack includes reporting tools designed to help businesses understand and present their financial performance.
-
-- Six-month Profit and Loss reporting.
-- Lender-oriented reporting pack.
-- Debt Service Coverage Ratio (DSCR) calculator.
-- Accounts receivable ageing.
-- Revenue and business performance information.
-
-These tools help business owners organise financial information when evaluating financing opportunities.
-
-### 5. Customer management and retention intelligence
-
-SalesTrack helps businesses understand their customers, not just record transactions.
-
-- Customer profiles and purchase history.
-- Customer loyalty points.
-- Customer spending analysis.
-- Customer cohort retention analysis.
-- 30-, 60- and 90-day retention views.
-- Customer churn indicators based on changes in purchasing patterns.
-- Recent customer activity and sales information.
-- Customer data exports.
-
-Its customer intelligence features can highlight customers whose recent spending has declined compared with their historical spending, helping business owners identify opportunities for follow-up.
-
-### 6. Staff, commissions and attendance
-
-SalesTrack provides tools for businesses that operate with employees or service providers.
-
-- Staff accounts and role-based access.
-- Owner, manager, cashier and viewer roles.
-- Staff commission calculations.
-- Percentage-based and fixed commission options.
-- Attendance clock-in and clock-out.
-- Staff performance leaderboards.
-- Monthly sales targets.
-- Commission payout recording.
-- Staff performance monitoring.
-
-### 7. Public business websites
-
-Every business can have a public-facing shop page where customers can discover its products and services.
-
-Features include:
-
-- Business branding and logo.
-- Cover images and business information.
-- Public product catalogue.
-- Product and service presentation.
-- Business hours and open/closed status.
-- Staff profiles.
-- Customer reviews and ratings.
-- Owner responses to customer reviews.
-- Review approval workflow.
-- Average rating and star distribution.
-- Business gallery with before-and-after presentation.
-- WhatsApp and contact actions.
-- Downloadable price lists.
-
-The public shop gives small businesses a digital presence without requiring them to build a separate website.
-
-### 8. Online appointment booking
-
-For service-based businesses, SalesTrack provides public appointment booking.
-
-- Public booking page.
-- Customers can book without creating an account.
-- Multi-service booking cart.
-- Staff selection.
-- Appointment management.
-- Booking and reassignment workflows.
-- QR-based scan-to-book access.
-- WhatsApp-oriented customer communication.
-
-This makes it easier for customers to discover services and request appointments from their phones.
-
-### 9. WhatsApp business workflows
-
-SalesTrack incorporates WhatsApp into customer and business communication workflows.
-
-Examples include:
-
-- Digital receipt sharing.
-- Low-stock notifications.
-- Booking confirmations and reminders.
-- Staff booking notifications.
-- Customer review follow-up.
-- Owner notifications when customers submit reviews.
-- Customer contact actions.
-- Business sharing and promotional workflows.
-
-WhatsApp is particularly relevant to businesses in markets where customers and business owners already rely heavily on messaging.
-
-### 10. Business insights and performance monitoring
-
-SalesTrack includes tools that help business owners understand business activity.
-
-- Revenue trend charts.
-- Daily business insights.
-- Dead-hours analysis.
-- Customer retention indicators.
-- Top products by gross profit margin.
-- Business health indicators.
-- Appointment-based revenue forecasting.
-- Dashboard performance summaries.
-
-The appointment forecast uses scheduled appointments and their recorded values to estimate upcoming appointment revenue.
-
-### 11. Offline-first and mobile-first design
-
-SalesTrack is built as a Progressive Web Application (PWA).
-
-- Designed for smartphone screens.
-- Can be installed from a compatible browser.
-- Uses local browser storage for offline workflows.
-- Includes an offline sales queue built with Dexie.js and IndexedDB.
-- Supports sales workflows when internet connectivity is unavailable.
-- Provides a path for queued offline activity to be synchronised when connectivity returns.
-
-The objective is to help businesses continue serving customers even when connectivity is unreliable.
-
-### 12. Subscription and business access management
-
-SalesTrack includes subscription-oriented application controls.
-
-- Seven-day free trial.
-- Starter, Growth and Enterprise plans.
-- Plan-based feature access.
-- Subscription and renewal management.
-- Read-only access restrictions when a subscription or trial expires.
-- Referral and customer-retention features.
-
----
-
-## Pricing
-
-| Plan | Monthly | Annual |
-|---|---:|---:|
-| Starter | KES 2,999 | KES 29,990 |
-| Growth | KES 4,999 | KES 49,990 |
-| Enterprise | KES 6,999 | KES 69,990 |
-
-Annual pricing provides two months free compared with twelve monthly payments.
-
-A seven-day free trial is available without requiring a payment card.
-
-Feature availability depends on the selected plan.
-
-## Technology stack
-
-| Technology | Purpose |
+| Area | Path |
 |---|---|
-| React 18 | User interface |
-| Vite | Frontend development and build tooling |
-| PocketBase | Backend and application data |
-| Dexie.js | Local IndexedDB storage and offline workflows |
-| Vercel | Frontend hosting and serverless endpoints |
-| Sentry | Application error monitoring |
-| Workbox | Progressive Web App support |
-
-SalesTrack uses a Progressive Web App architecture rather than requiring customers to install a conventional native mobile application.
-
-## Architecture and project organisation
-
-The repository contains the SalesTrack application in the `beautyshop` directory.
-
-```text
-glamtrack-beautyshop/
-|
-|-- README.md
-|-- .gitignore
-|
-|-- beautyshop/
-|   |-- api/
-|   |-- public/
-|   |-- scripts/
-|   |-- src/
-|   |   |-- components/
-|   |   |-- context/
-|   |   |-- lib/
-|   |   |-- pages/
-|   |-- package.json
-|   |-- vite.config.js
-```
-
-The application is organised into dedicated business modules, shared components, application services and serverless API endpoints.
+| Financial statements | `beautyshop/src/lib/financials.js` |
+| Offline sale queue | `beautyshop/src/lib/offlineQueue.js` |
+| Plan access rules | `beautyshop/src/lib/planAccess.js` |
+| Server endpoints (sign-up, payments, staff, shops) | `beautyshop/api/` |
+| Pages | `beautyshop/src/pages/` |
 
 ## Run locally
 
-### Requirements
-
-- Node.js
-- npm
-- Git
-
-### 1. Clone the repository
-
 ```bash
 git clone https://github.com/alexwainaina33-arch/glamtrack-beautyshop.git
-```
-
-### 2. Enter the application directory
-
-```bash
 cd glamtrack-beautyshop/beautyshop
-```
-
-### 3. Install dependencies
-
-```bash
 npm install
-```
-
-### 4. Configure the environment
-
-Configure the required environment variables for your own development environment.
-
-The frontend uses:
-
-```text
-VITE_PB_URL
-```
-
-This should point to your PocketBase server.
-
-Do not commit private credentials, API secrets or production environment files.
-
-### 5. Start the development server
-
-```bash
 npm run dev
 ```
 
-### 6. Build for production
+Set `VITE_PB_URL` to your own PocketBase server. Never commit credentials or `.env` files.
 
-```bash
-npm run build
-```
+## Author
 
-## Current product status
-
-SalesTrack is a live application with two paying business customers.
-
-The platform continues to evolve through ongoing product development and improvements to real business workflows.
-
-The project is independently developed in Kenya.
-
-## About the founder
-
-SalesTrack is developed by Alex Gachiki Wainaina, an independent Kenyan software developer and entrepreneur.
-
-The project brings together practical business operations knowledge and software development to address challenges faced by small businesses.
-
-## Try SalesTrack
-
-**Live application:** https://getsalestrack.vercel.app
-
-**Demo login:** https://getsalestrack.vercel.app/login
-
----
-
-*Built in Kenya, for businesses that want to run smarter.*
+Alex Gachiki Wainaina, with 13 years of Kenyan accounting and bookkeeping work. Marketed by DOUBLEX SOFTWARE AND CONSULTANTS SOLUTIONS LTD, Kenya. https://doublexsoftware.com
