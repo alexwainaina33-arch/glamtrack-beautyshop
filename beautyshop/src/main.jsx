@@ -22,7 +22,7 @@ const updateSW = registerSW({
     updateSW(true)
   },
   onOfflineReady() {
-    console.log('[GlamTrack] App ready to work offline')
+    console.log('[SalesTrack] App ready to work offline')
   }
 })
 

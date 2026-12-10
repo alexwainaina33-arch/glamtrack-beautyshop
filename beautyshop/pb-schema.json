@@ -178,7 +178,7 @@
             "enabled": true,
             "emailTemplate": {
                 "subject": "Login from a new location",
-                "body": "<p>A new login to your GlamTrack account was detected.</p>"
+                "body": "<p>A new login to your SalesTrack account was detected.</p>"
             }
         },
         "oauth2": {
